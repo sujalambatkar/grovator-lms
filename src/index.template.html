@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grovator</title>
+<meta name="description" content="Hands-on AI workshops.">
+<style>
+:root{--primary:#1f3c88;--primary-soft:#e8edfb;--accent:#b8860b;--bg:#f8f6f1;--surface:#fff;--surface2:#efece4;--fg:#0a1740;--muted:#5b6482;--border:#e6e1d6;--ok:#16a34a;--danger:#dc2626;--radius:16px;--shadow:0 1px 2px rgba(10,23,64,.06),0 8px 24px rgba(10,23,64,.07)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.15;margin:0}a{color:var(--primary)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #d4a62a;outline-offset:2px}
+.sr{position:absolute;left:-9999px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{height:38px;display:block}
+nav.row,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 18px;font-weight:600;cursor:pointer;text-decoration:none;background:var(--primary);color:#fff;transition:.15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;pointer-events:none}
+.btn.lg{padding:14px 26px;font-size:1.05rem}.btn.sm{padding:6px 12px;font-size:.875rem;border-radius:10px}
+.btn.outline{background:transparent;color:var(--fg);border:1.5px solid var(--border)}.btn.outline:hover{background:var(--surface2)}
+.btn.ghost{background:transparent;color:var(--fg)}.btn.ghost:hover{background:var(--surface2)}
+.btn.danger{background:var(--danger)}.btn.ok{background:var(--ok)}.btn.white{background:#fff;color:var(--primary)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:24px}.muted{color:var(--muted)}.small{font-size:.875rem}.center{text-align:center}
+.serif{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--accent)}
+.grid{display:grid;gap:20px}.g3{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 15% 0%,rgba(79,70,229,.2),transparent),radial-gradient(50% 45% at 95% 10%,rgba(234,88,12,.16),transparent)}
+.hero .wrap{display:grid;gap:48px;align-items:center;padding-top:72px;padding-bottom:72px;grid-template-columns:1.1fr .9fr}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:800;margin:20px 0}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 16px;font-size:.875rem;font-weight:500;color:var(--muted)}
+.art{position:relative;height:300px;max-width:420px;width:100%;margin:auto}
+.art i{position:absolute;width:250px;height:180px;border-radius:24px;box-shadow:var(--shadow)}
+.art .a{left:10px;top:24px;transform:rotate(-6deg);background:linear-gradient(135deg,#38bdf8,#6366f1)}
+.art .b{right:0;top:0;transform:rotate(3deg);background:linear-gradient(135deg,#fcd34d,#f97316)}
+.art .c{position:absolute;left:24px;right:24px;bottom:0;background:#fff;border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:var(--shadow)}
+.caret{display:inline-block;width:6px;height:1em;background:var(--accent);vertical-align:middle;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
+.bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}.bar>b{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .3s}
+.perk{padding:24px}.perk .ic{width:44px;height:44px;border-radius:14px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:12px}
+.cta{background:var(--primary);color:#fff;border-radius:24px;padding:44px 24px;text-align:center;margin:48px 0}
+.banner{position:relative;overflow:hidden;border-radius:24px;padding:56px 36px;color:#fff;background:linear-gradient(135deg,#07122f,#0a1a4a 45%,#1f3c88)}
+.banner:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.6px);background-size:34px 34px;opacity:.35}
+.banner:after{content:"";position:absolute;right:-40px;top:-50px;width:230px;height:230px;border-radius:50%;background:rgba(212,166,42,.5);filter:blur(50px)}
+.banner>*{position:relative;z-index:1}.banner h1{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800;margin:8px 0 10px}
+.banner .serif{color:#f3d77a}
+.course{display:flex;flex-direction:column;padding:14px;text-decoration:none;color:inherit;transition:.2s}
+.course:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,23,42,.14)}
+.thumb{aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#0a1a4a,#1f3c88 70%,#2f52c4);display:flex;align-items:center;justify-content:center;font-size:42px;color:rgba(255,255,255,.85)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:2px 8px;font-size:.75rem;color:var(--muted)}
+.tag.draft{background:#fef3c7;border-color:#fde68a;color:#92400e}.tag.live{background:#dcfce7;border-color:#bbf7d0;color:#166534}
+label.f{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
+input,select,textarea{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}input[type=checkbox]{width:auto}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 14px;font-size:.9rem;margin:12px 0}
+.authbox{max-width:440px;margin:56px auto}
+footer.foot{border-top:1px solid var(--border);margin-top:72px;padding:28px 0;color:var(--muted);font-size:.875rem}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;z-index:100;box-shadow:var(--shadow)}
+.toast.bad{background:var(--danger)}
+.skeleton{background:linear-gradient(90deg,var(--surface2),#fff,var(--surface2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px;height:240px}@keyframes sk{to{background-position:-200% 0}}
+/* player */
+.player{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.ptop,.pbot{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--border);flex-shrink:0}
+.pbot{border-bottom:0;border-top:1px solid var(--border);justify-content:space-between}
+.pmain{display:flex;flex:1;min-height:0;position:relative}
+.side{width:320px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);overflow:auto;transition:margin .25s}
+.side.hide{margin-left:-320px}
+.side h4{margin:0;padding:8px 16px;background:var(--surface2);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0}
+.les{display:flex;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:12px 16px;cursor:pointer;font-size:.92rem}
+.les:hover{background:var(--surface2)}.les.cur{background:var(--primary-soft);font-weight:600}
+.stagewrap{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px}
+.stage{position:relative;flex:1;min-height:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.stage:fullscreen{border-radius:0;border:0}
+.frame{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}
+.frame.dark{background:#000}.frame img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.frame video,.frame iframe{width:100%;height:100%;border:0;background:#000}
+.prose{width:100%;max-width:760px;margin:0 auto;padding:28px 24px;align-self:flex-start}
+.prose h2{margin:1.2em 0 .5em}.prose pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:12px;overflow:auto}
+.prose code{background:var(--surface2);padding:1px 6px;border-radius:6px}.prose pre code{background:none;padding:0}
+.prose blockquote{border-left:4px solid var(--primary);margin:1em 0;padding:.2em 1em;color:var(--muted)}
+.steps{display:flex;align-items:center;gap:10px;background:#07122f;color:#fff;padding:8px 12px;font-size:.875rem}
+.steps input{flex:1;padding:0;border:0;accent-color:#d4a62a}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;border:0;border-radius:99px;width:42px;height:42px;background:rgba(0,0,0,.55);color:#fff;font-size:22px;cursor:pointer}
+.nav:disabled{opacity:0}.nav.l{left:8px}.nav.r{right:8px}
+/* admin */
+.admin{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 64px)}
+.aside{border-right:1px solid var(--border);background:#fff;padding:16px;display:flex;flex-direction:column;gap:4px}
+.aside a{display:block;padding:10px 14px;border-radius:12px;color:var(--muted);text-decoration:none;font-weight:600}
+.aside a.on,.aside a:hover{background:var(--surface2);color:var(--fg)}
+.amain{padding:28px;min-width:0}
+.stat{padding:20px}.stat b{font-size:1.8rem;display:block}
+.mod{border:1px solid var(--border);border-radius:14px;margin:14px 0;background:#fff}
+.mod>.hd{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:14px 14px 0 0}
+.les-ed{margin:10px 12px;border:1px solid var(--border);border-radius:12px}
+.les-ed>.hd{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border)}
+.blk{border:1px solid var(--border);border-radius:10px;margin:8px 10px;padding:8px 10px;background:#fff}
+.blk .hd{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-weight:600;font-size:.85rem}
+.sp{flex:1}.ic{border:0;background:transparent;cursor:pointer;border-radius:8px;padding:4px 8px;color:var(--muted)}.ic:hover{background:var(--surface2);color:var(--fg)}
+.rte{border:1.5px solid var(--border);border-radius:12px;overflow:hidden}.rte .tb{display:flex;gap:4px;padding:6px;background:var(--surface2);flex-wrap:wrap}
+.rte .ed{min-height:110px;padding:10px 12px;outline:0}
+.savebar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin-top:20px;box-shadow:var(--shadow)}
+.imgprev{height:56px;border-radius:8px;border:1px solid var(--border)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.admin{grid-template-columns:1fr}.aside{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--border)}
+.side{position:absolute;z-index:20;top:0;bottom:0;left:0;width:min(88vw,320px);box-shadow:var(--shadow)}.side.hide{margin-left:calc(-1 * min(88vw,320px) - 20px)}}
+
+/* ===== landing (navy + gold) ===== */
+:root{--ink:#07122f;--navy:#0a1a4a;--royal:#1f3c88;--gold:#d4a62a;--gold-l:#f3d77a}
+svg.i{flex-shrink:0;vertical-align:middle}
+.hnav{display:flex;gap:4px;align-self:stretch;margin:0 auto}
+.hnav button{background:none;border:0;color:var(--muted);font-weight:600;padding:0 16px;cursor:pointer;white-space:nowrap;position:relative}
+.hnav button:hover,.hnav button.on{color:var(--navy)}
+.hnav button.on:after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;background:var(--gold);border-radius:3px 3px 0 0}
+@media(max-width:760px){.hnav{display:none}}
+.L-hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(80% 90% at 80% 15%,#1a3a96 0%,#0a1a4a 48%,#050d26 100%)}
+.L-hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.L-hero .halo{position:absolute;width:560px;height:560px;right:-140px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(212,166,42,.38),transparent 65%);animation:morph 14s ease-in-out infinite}
+@keyframes morph{50%{transform:translate(40px,30px) scale(1.15)}}
+.L-hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:center;padding-top:56px;padding-bottom:120px}
+.L-hero h1{font-size:clamp(2.4rem,5.6vw,4.2rem);font-weight:800;margin:18px 0;color:#fff}
+.L-hero .lead{color:#c3cdf0;font-size:1.15rem;max-width:34rem}
+.pill.dk{background:rgba(255,255,255,.08);border-color:rgba(243,215,122,.5);color:var(--gold-l)}
+.gold-t{background:linear-gradient(90deg,#f3d77a,#d4a62a,#fff4c2,#d4a62a,#f3d77a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gshift 5s linear infinite}
+@keyframes gshift{to{background-position:300% 0}}
+.typed{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#dbe5ff;border-radius:14px;padding:12px 16px;display:inline-block;max-width:100%;font-size:.92rem;margin-top:6px;backdrop-filter:blur(6px)}
+.btn.gold{background:linear-gradient(135deg,#f3d77a,#d4a62a);color:#0a1740;box-shadow:0 10px 30px rgba(212,166,42,.35)}
+.btn.glass{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.4)}.btn.glass:hover{background:rgba(255,255,255,.18)}
+.btn.navy{background:var(--navy)}
+.btn.glow{animation:pulse 2.4s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(243,215,122,.55)}70%{box-shadow:0 0 0 16px rgba(243,215,122,0)}100%{box-shadow:0 0 0 0 rgba(243,215,122,0)}}
+.scene{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:auto}
+.scene .px{position:absolute;transition:transform .15s linear;will-change:transform}
+.ringline{position:absolute;inset:6%;border:2px dashed rgba(255,255,255,.22);border-radius:50%;animation:spin 60s linear infinite}
+.ringline.r2{inset:20%;border-color:rgba(243,215,122,.45);animation-duration:40s;animation-direction:reverse}
+.orbit{position:absolute;inset:3%;animation:spin 26s linear infinite}
+.orbit .sat{position:absolute;left:50%;top:-3%;width:56px;height:56px;margin-left:-28px}
+.orbit .sat span{width:56px;height:56px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(243,215,122,.45);backdrop-filter:blur(6px);color:var(--gold-l);box-shadow:0 10px 26px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.robot{position:absolute;left:26%;top:22%;width:48%;height:auto;overflow:visible;filter:drop-shadow(0 24px 34px rgba(0,0,0,.5))}
+.rb{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-12px)}}
+.eyes ellipse{transform-box:fill-box;transform-origin:center;animation:blink2 5s infinite}@keyframes blink2{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.ant{animation:ping 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ping{50%{transform:scale(1.5);opacity:.6}}
+.arm{transform-box:fill-box;transform-origin:top center;animation:wave 3s ease-in-out infinite}@keyframes wave{50%{transform:rotate(-16deg)}}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);border-radius:14px;padding:8px 12px;box-shadow:0 12px 28px rgba(0,0,0,.3);font-size:.8rem;font-weight:700;color:#fff;white-space:nowrap;display:flex;gap:8px;align-items:center;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(1.5deg)}}
+.chip i{font-style:normal;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(243,215,122,.18);color:var(--gold-l)}
+.chip.code{font-family:ui-monospace,monospace;background:rgba(0,0,0,.4);color:#bfdbfe;font-weight:500}
+.spark{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--gold-l);animation:tw 2.6s ease-in-out infinite}@keyframes tw{50%{transform:scale(2.2);opacity:.2}}
+.marq{background:linear-gradient(90deg,#d4a62a,#f3d77a,#d4a62a);color:#0a1740;overflow:hidden;white-space:nowrap;padding:13px 0;position:relative;z-index:2}
+.marq div{display:inline-block;animation:mq 34s linear infinite;padding-left:100%}
+.marq span{margin:0 26px;font-weight:700;letter-spacing:.02em}.marq span:before{content:"";display:inline-block;width:7px;height:7px;background:#0a1740;transform:rotate(45deg);margin-right:26px;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-100%)}}
+.sec{padding:80px 0}.sec h2.t{font-size:clamp(1.8rem,3.6vw,2.6rem);color:var(--navy);text-align:center;font-weight:800}
+.sec h2.t:after{content:"";display:block;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-l));margin:14px auto 0}
+.sec p.sub{text-align:center;color:var(--muted);max-width:40rem;margin:14px auto 44px}
+.mv{display:grid;grid-template-columns:1fr 1px 1fr;gap:28px;align-items:center;padding:30px 36px;border-radius:28px;background:#fff;box-shadow:0 24px 60px rgba(7,18,47,.22);border:1px solid var(--border);margin-top:-64px;position:relative;z-index:3}
+.mv hr{border:0;border-left:2px solid var(--gold);height:70px;margin:0}
+.mv .ico{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#0a1a4a,#1f3c88);color:var(--gold-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 20px rgba(10,26,74,.35)}
+.mv h3{color:var(--accent);font-size:1.15rem;letter-spacing:.08em}.mv .it{display:flex;gap:18px;align-items:center}
+.feat{padding:28px;position:relative;overflow:hidden;transition:.25s;border-radius:20px}
+.feat:hover{transform:translateY(-8px);box-shadow:0 22px 44px rgba(10,26,74,.16);border-color:var(--gold)}
+.feat:before{content:"";position:absolute;right:-50px;bottom:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(212,166,42,.22),transparent 70%);transition:.4s}.feat:hover:before{transform:scale(1.7)}
+.feat .e{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a1a4a,#1f3c88);color:var(--gold-l);margin-bottom:16px;position:relative;transition:.3s}.feat:hover .e{transform:rotate(-6deg) scale(1.08)}
+.feat h3,.feat p{position:relative}
+@keyframes sweep{55%,100%{transform:translateX(120%)}}
+.ctaL{position:relative;overflow:hidden;border-radius:28px;padding:68px 24px;text-align:center;color:#fff;background:linear-gradient(120deg,#07122f,#1f3c88,#0a1a4a,#07122f);background-size:300% 100%;animation:gshift 14s linear infinite}
+.ctaL .rg{position:absolute;border:2px solid rgba(243,215,122,.4);border-radius:50%;animation:expand 6s ease-out infinite}
+@keyframes expand{from{transform:scale(.4);opacity:.9}to{transform:scale(1.8);opacity:0}}
+.dfoot{background:#050d26;color:#c3cdf0;margin-top:72px;padding:48px 0 22px}.dfoot .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px}
+.dfoot h4{color:#fff;font-size:1.15rem;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dotted #475590;position:relative}
+.dfoot h4:after{content:"";position:absolute;left:0;bottom:-1px;width:70px;border-bottom:3px solid var(--gold)}
+.dfoot a{display:block;color:#c3cdf0;text-decoration:none;padding:4px 0}.dfoot a:hover{color:var(--gold-l)}
+.dfoot .lg{background:#000;border-radius:10px;padding:10px 14px;display:inline-block}.dfoot .lg img{height:42px;display:block}
+.dfoot .cp{border-top:1px solid #1d2a5c;margin-top:30px;padding-top:16px;font-size:.85rem;color:#8d9acb}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}
+@media(max-width:900px){.L-hero .wrap{grid-template-columns:1fr}.mv{grid-template-columns:1fr}.mv hr{display:none}.dfoot .cols{grid-template-columns:1fr}.scene{max-width:420px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media print{body *{visibility:hidden}}
+</style>
+</head>
+<body>
+<a href="#main" class="sr">Skip to content</a>
+<div id="app" aria-live="polite"></div>
+<script>
+"use strict";
+const LOGO = "__LOGO__";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const S = { user: null, token: localStorage.getItem("grv_token") || "" };
+let E = null, dirty = false;           // admin editor state
+let P = null;                           // player state
+
+/* ---------------------------------------------------------------- api */
+async function api(method, path, body) {
+  const r = await fetch("/api" + path, { method, headers: { "Content-Type": "application/json", ...(S.token ? { Authorization: "Bearer " + S.token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+  let d = {}; try { d = await r.json(); } catch (_) {}
+  if (r.status === 401 && S.token && !path.startsWith("/login")) { setAuth("", null); go("#/login"); }
+  if (!r.ok) throw new Error(d.detail || "Something went wrong. Please try again.");
+  return d;
+}
+function setAuth(token, user) { S.token = token; S.user = user; token ? localStorage.setItem("grv_token", token) : localStorage.removeItem("grv_token"); }
+function toast(msg, bad) { document.querySelectorAll(".toast").forEach((x) => x.remove()); const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.setAttribute("role", "status"); t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), 3500); }
+const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
+const natural = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+const uid = () => Math.random().toString(36).slice(2, 12);
+const ICONS = {
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', cap: '<path d="M2 9l10-5 10 5-10 5-10-5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', award: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14.5L7 22l5-3 5 3-1.5-7.5"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  eye: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>', pen: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/>', shield: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5l8-3z"/><path d="M9 12l2 2 4-4"/>',
+  book: '<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4V4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7V4z"/>', check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>', dash: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  text: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-9 9"/>',
+  video: '<rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+};
+const ic = (n, size = 22) => `<svg class="i" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+/* ---------------------------------------------------------------- layout */
+function header(landingNav) {
+  const u = S.user;
+  return `<header class="top"><div class="wrap"><a href="${u ? (u.role === "admin" ? "#/admin" : "#/catalog") : "#/"}" aria-label="Grovator home"><img class="logo" src="${LOGO}" alt="Grok Learning"></a>
+  <nav class="row" aria-label="Main">${u
+    ? `${u.role === "admin" ? '<a class="btn ghost sm" href="#/admin">Admin panel</a>' : '<a class="btn ghost sm" href="#/catalog">Catalog</a>'}
+       <span class="muted small" style="margin:0 6px">${esc(u.name.split(" ")[0])}</span><button class="btn outline sm" data-act="logout">Log out</button>`
+    : `<a class="btn sm" href="#/login">Sign in</a>`}</nav></div></header>`;
+}
+const footer = () => `<footer class="foot"><div class="wrap row" style="justify-content:space-between"><span>© ${new Date().getFullYear()} Grovator</span><a href="#/admin-login" class="muted">Admin login</a></div></footer>`;
+const page = (html, foot, landingNav) => { $("#app").innerHTML = header(landingNav) + `<main id="main">${html}</main>` + (foot ?? footer()); window.scrollTo(0, 0); };
+
+/* ---------------------------------------------------------------- landing / auth */
+const ROBOT = `<svg class="robot" viewBox="0 0 300 330" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7ff"/><stop offset="1" stop-color="#8aa9f5"/></linearGradient><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d77a"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>
+<g class="rb"><line x1="150" y1="42" x2="150" y2="74" stroke="#c9d6fb" stroke-width="7" stroke-linecap="round"/><circle class="ant" cx="150" cy="34" r="11" fill="url(#gd)"/>
+<rect x="52" y="116" width="20" height="46" rx="10" fill="url(#gd)"/><rect x="228" y="116" width="20" height="46" rx="10" fill="url(#gd)"/>
+<rect x="70" y="72" width="160" height="124" rx="42" fill="url(#rg)"/><rect x="88" y="94" width="124" height="80" rx="30" fill="#07122f"/>
+<g class="eyes"><ellipse cx="124" cy="130" rx="11" ry="14" fill="#f3d77a"/><ellipse cx="176" cy="130" rx="11" ry="14" fill="#f3d77a"/></g>
+<path d="M128 156q22 16 44 0" stroke="#f3d77a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<rect x="96" y="204" width="108" height="86" rx="30" fill="url(#rg)"/><circle cx="150" cy="247" r="17" fill="#07122f"/><circle cx="150" cy="247" r="8" fill="url(#gd)" class="ant"/>
+<rect class="arm" x="206" y="214" width="20" height="62" rx="10" fill="#9db5f2"/><rect x="74" y="214" width="20" height="62" rx="10" fill="#9db5f2"/>
+<rect x="112" y="294" width="28" height="26" rx="10" fill="#6d8ce6"/><rect x="160" y="294" width="28" height="26" rx="10" fill="#6d8ce6"/></g></svg>`;
+const TOPICS = ["Generative AI", "Prompt engineering", "Machine learning", "Computer vision", "Chatbots", "Data analysis", "Automation", "Responsible AI"];
+function landing() {
+  if (S.user) return go(S.user.role === "admin" ? "#/admin" : "#/catalog");
+  const orbit = ["bulb", "cpu", "gear", "chart", "cap"].map((n, i) => `<div class="orbit" style="animation-delay:-${(i * 26 / 5).toFixed(2)}s"><div class="sat"><span style="animation-delay:-${(i * 26 / 5).toFixed(2)}s">${ic(n, 26)}</span></div></div>`).join("");
+  page(`<section class="L-hero" id="top"><canvas id="net" aria-hidden="true"></canvas><i class="halo"></i>
+   <div class="wrap"><div class="rv"><span class="pill dk">Hands-on workshops for curious builders</span>
+    <h1>A future full of <span class="gold-t">possibilities</span>, built with AI.</h1>
+    <p class="lead">Hands-on learning. Real technologies. Real-world applications. Go from “what is AI?” to shipping your own AI-powered projects, at your own pace.</p>
+    <div class="row" style="margin-top:28px"><a class="btn lg gold glow" href="#/login">Sign in →</a></div></div>
+   <div class="scene rv d2" id="scene" aria-hidden="true"><i class="ringline"></i><i class="ringline r2"></i>${orbit}
+    <div class="px" data-d="14" style="inset:0"><span style="position:absolute;inset:0">${ROBOT}</span></div>
+    <div class="px" data-d="-26" style="left:-2%;top:12%"><div class="chip"><i>${ic("chat", 16)}</i>Ask anything</div></div>
+    <div class="px" data-d="30" style="right:-3%;top:30%"><div class="chip code" style="animation-delay:-2s">model.fit(<b style="color:#f3d77a">data</b>)</div></div>
+    <div class="px" data-d="-18" style="left:2%;bottom:14%"><div class="chip" style="animation-delay:-3s"><i>${ic("check", 16)}</i>Hands-on project</div></div>
+    <div class="px" data-d="22" style="right:4%;bottom:8%"><div class="chip" style="animation-delay:-1s"><i>${ic("trend", 16)}</i>Lesson 3 · 82%</div></div>
+    <i class="spark" style="left:12%;top:8%"></i><i class="spark" style="right:14%;top:12%;animation-delay:-1s"></i><i class="spark" style="left:48%;bottom:4%;animation-delay:-2s"></i></div></div></section>
+  <div class="marq" aria-hidden="true"><div>${[...TOPICS, ...TOPICS].map((t) => `<span>${t}</span>`).join("")}</div></div>
+  <section class="wrap"><div class="mv rv"><div class="it"><span class="ico">${ic("target", 28)}</span><div><h3>OUR MISSION</h3><div style="font-weight:600;color:var(--navy)">Make AI understandable and useful for everyone, powered by technology and human curiosity.</div></div></div><hr>
+   <div class="it"><span class="ico">${ic("eye", 28)}</span><div><h3>OUR VISION</h3><div style="font-weight:600;color:var(--navy)">Unleash the creative potential of learners so they become builders and job creators.</div></div></div></div></section>
+  <section class="wrap" style="margin-top:72px"><div class="ctaL rv"><i class="rg" style="left:6%;top:10%;width:160px;height:160px"></i><i class="rg" style="right:8%;bottom:6%;width:220px;height:220px;animation-delay:-3s"></i>
+   <h2 style="font-size:clamp(1.8rem,4vw,2.8rem);position:relative">Ready to build something with AI?</h2><p style="opacity:.85;position:relative;margin:10px 0 26px">Sign in to open the catalog and join the workshop.</p><a class="btn gold lg" style="position:relative" href="#/login">Sign in</a></div></section>`,
+  `<footer class="dfoot"><div class="wrap"><div class="cols"><div><span class="lg"><img src="${LOGO}" alt="Grok Learning"></span><p style="margin-top:14px;max-width:22rem">Hands-on learning. Real technologies. Real-world applications.</p></div>
+   <div><h4>Useful Links</h4><a href="#/login">Sign in</a><a href="#/admin-login">Admin login</a></div></div>
+   <div class="cp">© ${new Date().getFullYear()} Grovator. All rights reserved.</div></div></footer>`, true);
+  initLanding();
+}
+function netBg(cv) {
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, pts = [], mx = -9999, my = -9999;
+  const size = () => { const r = cv.getBoundingClientRect(); W = cv.width = r.width * dpr; H = cv.height = r.height * dpr;
+    pts = Array.from({ length: Math.round(r.width * r.height / 13000) }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35 * dpr, vy: (Math.random() - .5) * .35 * dpr, r: (Math.random() * 1.6 + .7) * dpr, g: Math.random() < .2 })); };
+  size(); addEventListener("resize", size);
+  cv.parentElement.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) * dpr; my = (e.clientY - r.top) * dpr; });
+  cv.parentElement.addEventListener("pointerleave", () => { mx = my = -9999; });
+  const L = 130 * dpr;
+  (function frame() {
+    if (!cv.isConnected) return;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pts) { if (!reduce) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1; } }
+    for (let i = 0; i < pts.length; i++) { const a = pts[i];
+      for (let j = i + 1; j < pts.length; j++) { const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < L) { ctx.strokeStyle = `rgba(${a.g || b.g ? "243,215,122" : "120,160,255"},${(1 - d / L) * .35})`; ctx.lineWidth = dpr * .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+      const dm = Math.hypot(a.x - mx, a.y - my); if (dm < L * 1.4) { ctx.strokeStyle = `rgba(243,215,122,${(1 - dm / (L * 1.4)) * .7})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke(); }
+      ctx.fillStyle = a.g ? "#f3d77a" : "rgba(170,198,255,.9)"; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.3); ctx.fill(); }
+    if (!reduce) requestAnimationFrame(frame);
+  })();
+}
+function initLanding() {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll(".rv").forEach((el) => io.observe(el));
+  netBg($("#net"));
+  const sc = $("#scene");
+  if (sc) sc.parentElement.addEventListener("pointermove", (e) => { const r = sc.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    sc.querySelectorAll(".px").forEach((p) => { const d = +p.dataset.d; p.style.transform = `translate(${x * d}px,${y * d}px)`; }); });
+}
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-scroll]"); if (!b) return; ev.preventDefault();
+  const el = b.dataset.scroll === "top" ? document.body : document.getElementById(b.dataset.scroll); el && el.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.querySelectorAll(".hnav button").forEach((x) => x.classList.toggle("on", x === b)); });
+
+function authPage(kind) {
+  if (S.user) return go(S.user.role === "admin" ? "#/admin" : "#/catalog");
+  const admin = kind === "admin", signup = kind === "signup";
+  page(`<div class="authbox card pad"><h1 style="font-size:1.6rem">${admin ? "Admin sign in" : signup ? "Create your account" : "Sign in"}</h1>
+  <p class="muted small">${admin ? "Manage courses and lessons." : signup ? "Create your free account to join the workshop." : "Sign in to continue learning."}</p>
+  <form data-form="${kind}" novalidate><div id="ferr"></div>
+  ${signup ? '<label class="f" for="name">Full name</label><input id="name" autocomplete="name" required><label class="f" for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required>' : ""}
+  <label class="f" for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+  <label class="f" for="password">Password</label><input id="password" type="password" autocomplete="${signup ? "new-password" : "current-password"}" ${signup ? 'minlength="8"' : ""} required>
+  <button class="btn lg" style="width:100%;margin-top:20px" type="submit">${signup ? "Create account" : "Sign in"}</button></form>
+  ${signup ? `<p class="small center muted" style="margin-top:16px">Already have an account? <a href="#/login">Sign in</a></p>` : ""}</div>`);
+}
+async function submitAuth(form, kind) {
+  const v = (id) => ($("#" + id, form) || {}).value || "", btn = $("button", form);
+  btn.disabled = true; $("#ferr", form).innerHTML = "";
+  try {
+    const body = kind === "signup" ? { name: v("name"), phone: v("phone"), email: v("email"), password: v("password") } : { email: v("email"), password: v("password"), portal: kind === "admin" ? "admin" : "student" };
+    const r = await api("POST", kind === "signup" ? "/signup" : "/login", body);
+    setAuth(r.token, r.user);
+    const next = sessionStorage.getItem("grv_next"); sessionStorage.removeItem("grv_next");
+    go(r.user.role === "admin" ? "#/admin" : next || "#/catalog");
+  } catch (e) { $("#ferr", form).innerHTML = `<div class="err" role="alert">${esc(e.message)}</div>`; btn.disabled = false; }
+}
+
+/* ---------------------------------------------------------------- catalog */
+const thumb = (c) => `<div class="thumb">${c.thumb ? `<img src="${esc(c.thumb)}" alt="" loading="lazy">` : ic("book", 44)}</div>`;
+async function catalog() {
+  page(`<div class="wrap" style="padding-top:28px"><section class="banner"><div class="small" style="font-weight:700;letter-spacing:.14em;opacity:.85">GROVATOR CATALOG</div>
+  <h1>Build skills that <span class="serif">stick</span>.</h1><p style="font-size:1.15rem;opacity:.92;margin:0;max-width:34rem">Pick a workshop below and start learning right away.</p></section>
+  <h2 style="margin-top:48px;font-size:1.8rem">Workshops</h2><div id="list" class="grid g3" style="margin-top:20px"><div class="skeleton"></div></div></div>`);
+  try {
+    const { items } = await api("GET", "/courses");
+    $("#list").outerHTML = items.length ? `<div class="grid g3" style="margin-top:20px">${items.map((c) => {
+      return `<a class="card course" href="#/course/${c.id}">${thumb(c)}<div style="padding:14px 6px 4px;flex:1;display:flex;flex-direction:column"><h3 style="font-size:1.25rem">${esc(c.title)}</h3>
+        <div class="muted small" style="margin-top:4px">${esc(c.instructor || "Grovator")}</div>
+        <div class="row" style="margin-top:12px">${c.status === "draft" ? '<span class="tag draft">Draft</span>' : ""}<span class="tag">${esc(c.level)}</span><span class="tag">${c.lessons} lesson${c.lessons === 1 ? "" : "s"}</span></div>
+        <div style="margin-top:auto;padding-top:16px;text-align:right"><span class="btn outline sm" style="border-color:var(--primary);color:var(--primary)">${c.started ? "Continue" : "Start learning"}</span></div></div></a>`;
+    }).join("")}</div>` : `<div class="card pad" style="max-width:420px;margin-top:20px"><h3>Nothing published yet</h3><p class="muted small">Check back soon.</p></div>`;
+  } catch (e) { $("#list").outerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---------------------------------------------------------------- player */
+async function course(id, lessonParam) {
+  $("#app").innerHTML = `<div class="wrap" style="padding:80px 20px"><div class="skeleton"></div></div>`;
+  try {
+    const c = await api("GET", "/courses/" + id);
+    const flat = c.modules.flatMap((m) => m.lessons);
+    if (!flat.length) { page(`<div class="wrap"><div class="card pad center" style="margin-top:40px"><h2>${esc(c.title)}</h2><p class="muted">This course has no lessons yet.</p><a class="btn" href="#/catalog">Back</a></div></div>`); return; }
+    P = { c, flat, lid: flat.find((l) => l.id === lessonParam)?.id || (flat.some((l) => l.id === c.last) ? c.last : flat[0].id), blocks: [], step: 0, side: innerWidth > 860 };
+    renderPlayer(); loadLesson();
+  } catch (e) { page(`<div class="wrap"><div class="err" style="margin-top:40px">${esc(e.message)}</div><a class="btn" href="#/catalog">Back to catalog</a></div>`); }
+}
+async function loadLesson() {
+  P.blocks = null; P.step = 0; renderStage();
+  const lid = P.lid;
+  history.replaceState(null, "", `#/course/${P.c.id}?l=${lid}`);
+  try { const r = await api("GET", `/courses/${P.c.id}/lessons/${lid}`); if (lid === P.lid) { P.blocks = r.blocks; renderStage(); } }
+  catch (e) { if (lid === P.lid) { P.blocks = []; P.err = e.message; renderStage(); } }
+}
+function renderPlayer() {
+  const { c, flat } = P, i = flat.findIndex((l) => l.id === P.lid), cur = flat[i];
+  $("#app").innerHTML = `<div class="player" id="player"><div class="ptop">
+    <button class="btn ghost sm" data-act="toggleSide" aria-label="Toggle curriculum">${ic("menu", 18)}</button>
+    <a class="btn ghost sm" href="${S.user.role === "admin" ? "#/admin/courses" : "#/catalog"}" aria-label="Back">←</a>
+    <div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</div><div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title)}</div></div>
+    ${c.preview ? '<span class="tag">Previewing as student</span>' : ""}
+    <button class="btn outline sm" data-act="fs">${ic("expand", 16)} Full screen</button></div>
+  <div class="pmain"><aside class="side ${P.side ? "" : "hide"}" aria-label="Course content">${c.modules.map((m) => `<h4>${esc(m.title)}</h4>${m.lessons.map((l) =>
+    `<button class="les ${l.id === P.lid ? "cur" : ""}" data-act="lesson" data-id="${l.id}"><span aria-hidden="true" style="color:var(--muted)">${ic("play", 18)}</span><span>${esc(l.title)}</span></button>`).join("")}`).join("")}</aside>
+  <div class="stagewrap"><div class="stage" id="stage"></div></div></div>
+  <div class="pbot"><button class="btn outline" data-act="prev" ${i === 0 ? "disabled" : ""} title="${i === 0 ? "" : esc(flat[i - 1].title)}">← Previous lesson</button>
+    <span class="muted small">Lesson ${i + 1} of ${flat.length}</span>
+    <button class="btn" data-act="next" ${i === flat.length - 1 ? "disabled" : ""} title="${i === flat.length - 1 ? "" : esc(flat[i + 1].title)}">Next lesson →</button></div></div>`;
+  renderStage();
+}
+function renderStage() {
+  const st = $("#stage"); if (!st) return;
+  if (P.blocks === null) { st.innerHTML = `<div class="frame"><div class="muted">Loading…</div></div>`; return; }
+  const bl = P.blocks, n = bl.length;
+  if (!n) { st.innerHTML = `<div class="frame"><p class="muted">${esc(P.err || "This lesson has no content yet.")}</p></div>`; return; }
+  P.step = Math.min(P.step, n - 1);
+  const b = bl[P.step];
+  st.innerHTML = `<div class="frame ${b.type === "image" ? "dark" : ""}">${blockHtml(b)}</div>
+  ${n > 1 ? `<button class="nav l" data-act="step" data-d="-1" aria-label="Previous slide" title="Previous slide" ${P.step === 0 ? "disabled" : ""}>‹</button><button class="nav r" data-act="step" data-d="1" aria-label="Next slide" title="Next slide" ${P.step === n - 1 ? "disabled" : ""}>›</button>
+  <div class="steps"><input type="range" min="0" max="${n - 1}" value="${P.step}" aria-label="Slide" data-range><span>Slide ${P.step + 1} of ${n}</span></div>` : ""}`;
+  const v = $("video", st);
+  if (v) { const k = "grv_pos_" + b.id, t = +localStorage.getItem(k); if (t > 3) v.addEventListener("loadedmetadata", () => { v.currentTime = t; }, { once: true }); v.addEventListener("timeupdate", () => { if (Math.floor(v.currentTime) % 5 === 0) localStorage.setItem(k, v.currentTime); }); }
+}
+function blockHtml(b) {
+  if (b.type === "text") return `<div class="prose">${b.html}</div>`;
+  if (b.type === "image") return `<img src="${esc(b.src)}" alt="${esc(b.alt)}" draggable="false">`;
+  if (b.type === "video") {
+    if (b.provider === "upload") return `<video controls controlsList="nodownload" playsinline src="${esc(b.src)}"></video>`;
+    const src = b.provider === "youtube" ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.video_id)}?rel=0` : `https://player.vimeo.com/video/${encodeURIComponent(b.video_id)}${b.hash ? "?h=" + encodeURIComponent(b.hash) : ""}`;
+    return `<iframe src="${esc(src)}" title="${esc(b.title || "Video")}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  if (b.type === "embed") return `<div style="display:flex;flex-direction:column;width:100%;height:100%"><div class="row small" style="padding:8px 12px;background:var(--surface2)"><span class="muted">${esc(b.title || b.url)}</span><span class="sp"></span><a class="btn outline sm" target="_blank" rel="noopener noreferrer" href="${esc(b.url)}">Open in new tab ↗</a></div>
+    ${b.open_mode === "new_tab" ? `<div class="prose center" style="align-self:center"><p>This page opens in its own tab.</p><a class="btn" target="_blank" rel="noopener noreferrer" href="${esc(b.url)}">Open ${esc(b.title || "link")} ↗</a></div>` : `<iframe style="flex:1" src="${esc(b.url)}" title="${esc(b.title || "Embedded page")}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" referrerpolicy="no-referrer"></iframe>`}</div>`;
+  return "";
+}
+/* ---------------------------------------------------------------- admin */
+function adminShell(active, html) {
+  page(`<div class="admin"><nav class="aside" aria-label="Admin"><a href="#/admin" class="${active === "dash" ? "on" : ""}">${ic("dash", 18)} Dashboard</a><a href="#/admin/courses" class="${active === "courses" ? "on" : ""}">${ic("book", 18)} Courses</a><a href="#/admin/students" class="${active === "students" ? "on" : ""}">${ic("cap", 18)} Students</a></nav><div class="amain">${html}</div></div>`);
+}
+async function adminDash() {
+  adminShell("dash", `<h1>Dashboard</h1><p class="muted">A quick look at your workshops.</p><div id="c"><div class="skeleton"></div></div>`);
+  try {
+    const s = await api("GET", "/admin/stats");
+    $("#c").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${[["Students", s.students], ["Enrollments", s.enrollments], ["Published courses", s.published], ["Lessons", s.lessons]].map(([l, v]) => `<div class="card stat"><span class="muted small">${l}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="card pad" style="margin-top:24px;max-width:720px"><h2 style="font-size:1.1rem">Enrollments by course</h2>${s.courses_stats.map((c) => `<div class="row small" style="justify-content:space-between;margin-top:14px"><b>${esc(c.title)}</b><span class="muted">${c.enrolled} students${c.status === "draft" ? " · draft" : ""}</span></div>`).join("") || '<p class="muted small">No courses yet.</p>'}</div>`;
+  } catch (e) { $("#c").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function loadRoster() {
+  const el = $("#roster"); if (!el) return;
+  try { const { items } = await api("GET", "/admin/users");
+    el.innerHTML = items.length ? `<div class="small muted" style="margin-bottom:8px">${items.length} account${items.length === 1 ? "" : "s"}</div>` + items.map((u) => `<div class="row small" style="justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line,#e6e2d8)"><div style="min-width:0"><b>${esc(u.email)}</b><div class="muted">${esc(u.name)}</div></div>
+      <div class="row" style="gap:8px"><code style="user-select:all">${esc(u.password)}</code><button class="btn outline sm" data-act="userpw" data-email="${esc(u.email)}">Change password</button><button class="btn ghost sm" data-act="userdel" data-email="${esc(u.email)}">Delete</button></div></div>`).join("") : '<p class="muted small" style="margin:0">No accounts yet. Add some above.</p>';
+  } catch (e) { el.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+function adminStudents() {
+  adminShell("students", `<h1>Students</h1><p class="muted">Give each student a login: their email is the user ID. New emails get an account, existing ones get a new password. Then share the ID and password with them yourself.</p>
+  <form class="card pad" id="uform" style="max-width:640px"><label class="f" for="ul">One student per line: email, password, name (name is optional)</label>
+  <textarea id="ul" rows="8" required spellcheck="false" placeholder="asha@school.org, Welcome2024, Asha Rao&#10;ravi@school.org, Welcome2025"></textarea>
+  <button class="btn" style="margin-top:18px" type="submit">Create / update accounts</button></form><div id="ures" style="max-width:640px;margin-top:18px"></div><h2 style="font-size:1.2rem;margin-top:32px">Student accounts</h2><div id="roster" class="card pad" style="max-width:820px;margin-top:10px"><div class="skeleton"></div></div>`);
+  loadRoster();
+  $("#uform").onsubmit = async (e) => { e.preventDefault();
+    const users = $("#ul").value.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [email, password, ...n] = l.split(",").map((x) => x.trim()); return { email, password: password || "", name: n.join(", ") }; });
+    try { const { results } = await api("POST", "/admin/users", { users }); const bad = results.filter((r) => r.error);
+      $("#ures").innerHTML = `<div class="card pad small"><b>${results.length - bad.length} saved, ${bad.length} failed</b>${results.map((r) => `<div class="row" style="justify-content:space-between;margin-top:8px"><span>${esc(r.email)}</span><span class="${r.error ? "" : "muted"}" style="${r.error ? "color:#b3261e" : ""}">${esc(r.error || r.status)}</span></div>`).join("")}</div>`;
+      if (!bad.length) $("#ul").value = ""; loadRoster(); }
+    catch (err) { toast(err.message, true); } };
+}
+async function adminCourses() {
+  adminShell("courses", `<div class="row" style="justify-content:space-between"><div><h1>Courses</h1><p class="muted">Create, edit and publish courses.</p></div><button class="btn" data-act="newCourse">+ New course</button></div><div id="c" class="grid g3"><div class="skeleton"></div></div>`);
+  try {
+    const { items } = await api("GET", "/courses");
+    $("#c").innerHTML = items.map((c) => `<a class="card course" href="#/admin/course/${c.id}">${thumb(c)}<div style="padding:12px 4px 2px"><h3>${esc(c.title)}</h3><div class="row" style="margin-top:8px"><span class="tag ${c.status === "draft" ? "draft" : "live"}">${c.status === "draft" ? "Draft" : "Published"}</span><span class="tag">${c.lessons} lesson${c.lessons === 1 ? "" : "s"}</span></div></div></a>`).join("") || '<div class="card pad">No courses yet. Create your first one.</div>';
+  } catch (e) { $("#c").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+async function adminEditor(id) {
+  adminShell("courses", `<div class="skeleton"></div>`);
+  try { E = await api("GET", "/admin/courses/" + id); dirty = false; renderEditor(); }
+  catch (e) { adminShell("courses", `<div class="err">${esc(e.message)}</div>`); }
+}
+const BT = { text: `${ic("text", 16)} Text`, image: `${ic("image", 16)} Image`, video: `${ic("video", 16)} Video`, embed: `${ic("link", 16)} Link` };
+function blockEditor(b, mi, li, bi) {
+  const p = `data-m="${mi}" data-l="${li}" data-b="${bi}"`;
+  let body = "";
+  if (b.type === "text") body = `<div class="rte"><div class="tb">${[["bold", "B"], ["italic", "I"], ["formatBlock:h2", "H"], ["insertUnorderedList", "• List"], ["insertOrderedList", "1. List"], ["createLink", "Link"], ["removeFormat", "⌫"]].map(([c, l]) => `<button type="button" class="btn outline sm" data-act="fmt" data-cmd="${c}" aria-label="${esc(c)}">${l}</button>`).join("")}</div><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" ${p} data-ed>${b.html || ""}</div></div>`;
+  if (b.type === "image") body = `<div class="row">${b.src ? `<img class="imgprev" src="${esc(b.src)}" alt="">` : ""}<label class="btn outline sm">${b.key ? "Replace" : "Choose"} image<input type="file" hidden accept="image/jpeg,image/png,image/webp,image/gif" data-up="image" ${p}></label><input style="flex:1;min-width:140px" placeholder="Alt text (describe the image)" value="${esc(b.alt || "")}" data-f="alt" ${p}></div>`;
+  if (b.type === "video") body = `<div class="row"><input style="flex:1;min-width:200px" placeholder="YouTube / Vimeo link" value="${esc(b.video_url || "")}" data-f="video_url" ${p}> <span class="muted small">or</span><label class="btn outline sm">${b.key ? "Replace MP4" : "Upload MP4"}<input type="file" hidden accept="video/mp4" data-up="video" ${p}></label></div>${b.key ? '<div class="small muted" style="margin-top:6px">✓ MP4 uploaded</div>' : ""}`;
+  if (b.type === "embed") body = `<div class="row"><input style="flex:2;min-width:200px" placeholder="https://…" value="${esc(b.url || "")}" data-f="url" ${p}><input style="flex:1;min-width:120px" placeholder="Title (optional)" value="${esc(b.title || "")}" data-f="title" ${p}><select style="width:auto" data-f="open_mode" ${p}><option value="inline" ${b.open_mode !== "new_tab" ? "selected" : ""}>Inside lesson</option><option value="new_tab" ${b.open_mode === "new_tab" ? "selected" : ""}>New tab</option></select></div>`;
+  return `<div class="blk"><div class="hd"><span>${BT[b.type]}</span><span class="sp"></span><button class="ic" data-act="mv" data-d="-1" ${p} aria-label="Move up">↑</button><button class="ic" data-act="mv" data-d="1" ${p} aria-label="Move down">↓</button><button class="ic" data-act="delBlock" ${p} aria-label="Delete block">${ic("trash", 16)}</button></div>${body}</div>`;
+}
+function renderEditor() {
+  const e = E, y = scrollY;
+  adminShell("courses", `<a href="#/admin/courses" class="small">← All courses</a>
+  <div class="row" style="justify-content:space-between;margin:8px 0 16px"><h1>${esc(e.title || "Course")}</h1><div class="row"><span class="tag ${e.status === "draft" ? "draft" : "live"}">${e.status === "draft" ? "Draft" : "Published"}</span>
+  <button class="btn outline sm" data-act="togglePub">${e.status === "draft" ? "Publish" : "Unpublish"}</button><a class="btn outline sm" href="#/course/${e.id}">Preview</a><button class="btn danger sm" data-act="delCourse">Delete</button></div></div>
+  <div class="card pad"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+   <div><label class="f">Title</label><input data-c="title" value="${esc(e.title)}"><label class="f">Short description</label><textarea maxlength="300" data-c="short">${esc(e.short)}</textarea><label class="f">Full description</label><textarea data-c="description">${esc(e.description)}</textarea></div>
+   <div><label class="f">Level</label><select data-c="level">${["All levels", "Beginner", "Intermediate", "Advanced"].map((l) => `<option ${e.level === l ? "selected" : ""}>${l}</option>`).join("")}</select><label class="f">Instructor</label><input data-c="instructor" value="${esc(e.instructor)}">
+   <label class="f">Thumbnail</label><div class="row">${e.thumb_url ? `<img class="imgprev" src="${esc(e.thumb_url)}" alt="">` : ""}<label class="btn outline sm">Choose image<input type="file" hidden accept="image/jpeg,image/png,image/webp" data-up="thumb"></label></div></div></div></div>
+  <h2 style="margin:28px 0 4px;font-size:1.3rem">Curriculum</h2>
+  ${e.modules.map((m, mi) => `<div class="mod"><div class="hd"><input style="font-weight:700" value="${esc(m.title)}" data-mt="${mi}" aria-label="Module title"><button class="ic" data-act="mvMod" data-m="${mi}" data-d="-1" aria-label="Move module up">↑</button><button class="ic" data-act="mvMod" data-m="${mi}" data-d="1" aria-label="Move module down">↓</button><button class="ic" data-act="delMod" data-m="${mi}" aria-label="Delete module">${ic("trash", 16)}</button></div>
+   ${m.lessons.map((l, li) => `<div class="les-ed"><div class="hd"><input value="${esc(l.title)}" data-lt data-m="${mi}" data-l="${li}" aria-label="Lesson title"><button class="ic" data-act="mvLes" data-m="${mi}" data-l="${li}" data-d="-1" aria-label="Move lesson up">↑</button><button class="ic" data-act="mvLes" data-m="${mi}" data-l="${li}" data-d="1" aria-label="Move lesson down">↓</button><button class="ic" data-act="delLes" data-m="${mi}" data-l="${li}" aria-label="Delete lesson">${ic("trash", 16)}</button></div>
+    ${l.blocks.map((b, bi) => blockEditor(b, mi, li, bi)).join("")}
+    <div class="row" style="padding:8px 10px">${Object.keys(BT).map((t) => `<button class="btn outline sm" data-act="addBlock" data-t="${t}" data-m="${mi}" data-l="${li}">${BT[t]}</button>`).join("")}
+    <label class="btn sm" style="background:var(--navy)">${ic("image", 16)} Slide images (many)<input type="file" hidden multiple accept="image/jpeg,image/png,image/webp,image/gif" data-up="slides" data-m="${mi}" data-l="${li}"></label></div></div>`).join("")}
+   <div class="row" style="padding:10px 12px"><button class="btn outline sm" data-act="addLes" data-m="${mi}">+ Lesson</button></div></div>`).join("")}
+  <button class="btn outline" data-act="addMod">+ Add module</button>
+  <div class="savebar"><button class="btn" data-act="save" id="savebtn">Save changes</button><span class="muted small" id="dirty">${dirty ? "Unsaved changes" : "All changes saved"}</span><span class="sp"></span><span class="muted small" id="upstat"></span></div>`);
+  scrollTo(0, y);
+}
+const mark = () => { dirty = true; const d = $("#dirty"); if (d) d.textContent = "Unsaved changes"; };
+window.addEventListener("beforeunload", (ev) => { if (dirty) { ev.preventDefault(); ev.returnValue = ""; } });
+function xhrSend(method, url, body, headers, onp) {
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open(method, url); Object.entries(headers || {}).forEach(([k, v]) => x.setRequestHeader(k, v));
+    x.upload.onprogress = (e) => e.lengthComputable && onp && onp(Math.round(100 * e.loaded / e.total)); x.onload = () => (x.status < 300 ? res() : rej(new Error("Upload failed (" + x.status + ")"))); x.onerror = () => rej(new Error("Upload failed. Check your connection.")); x.send(body); });
+}
+async function uploadFile(file, label) {
+  const stat = $("#upstat");
+  const info = await api("POST", "/admin/upload", { content_type: file.type, size: file.size });
+  const prog = (p) => { if (stat) stat.textContent = `Uploading ${label || file.name} ${p}%`; };
+  if (info.method === "POST") { const fd = new FormData(); Object.entries(info.fields).forEach(([k, v]) => fd.append(k, v)); fd.append("file", file); await xhrSend("POST", info.url, fd, {}, prog); }
+  else await xhrSend("PUT", info.url, file, { "Content-Type": file.type }, prog);
+  if (stat) stat.textContent = ""; return info;
+}
+function gather() { return { title: E.title, short: E.short, description: E.description, level: E.level, instructor: E.instructor, status: E.status, thumb: E.thumb,
+  modules: E.modules.map((m) => ({ id: m.id, title: m.title, lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, blocks: l.blocks.map(({ src, ...b }) => b) })) })) }; }
+async function saveCourse(statusOverride) {
+  const btn = $("#savebtn"); if (btn) btn.disabled = true;
+  try { const body = gather(); if (statusOverride) body.status = statusOverride; E = await api("PUT", "/admin/courses/" + E.id, body); dirty = false; toast("Saved"); renderEditor(); return true; }
+  catch (e) { toast(e.message, true); if (btn) btn.disabled = false; return false; }
+}
+
+/* ---------------------------------------------------------------- events */
+const A = {
+  logout: async () => { try { await api("POST", "/logout", {}); } catch (_) {} setAuth("", null); go("#/"); },
+  toggleSide: () => { P.side = !P.side; $(".side").classList.toggle("hide", !P.side); },
+  lesson: (el) => { P.lid = el.dataset.id; renderPlayer(); loadLesson(); if (innerWidth <= 860) { P.side = false; $(".side").classList.add("hide"); } },
+  prev: () => moveLesson(-1), next: () => moveLesson(1),
+  step: (el) => { P.step += +el.dataset.d; renderStage(); },
+  fs: () => { const s = $("#stage"); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen && s.requestFullscreen(); },
+  userpw: async (b) => { const pw = prompt("New password for " + b.dataset.email + " (at least 8 characters)"); if (!pw) return;
+    try { const r = await api("POST", "/admin/users", { users: [{ email: b.dataset.email, password: pw }] }); if (r.results[0].error) toast(r.results[0].error, true); else { toast("Password changed"); loadRoster(); } } catch (e) { toast(e.message, true); } },
+  userdel: async (b) => { if (!confirm("Delete " + b.dataset.email + "? They will lose access and their enrollment.")) return;
+    try { await api("POST", "/admin/users/delete", { email: b.dataset.email }); toast("Deleted"); loadRoster(); } catch (e) { toast(e.message, true); } },
+  newCourse: async () => { const t = prompt("Course title"); if (!t) return; try { const c = await api("POST", "/admin/courses", { title: t }); go("#/admin/course/" + c.id); } catch (e) { toast(e.message, true); } },
+  togglePub: async () => { await saveCourse(E.status === "draft" ? "published" : "draft"); },
+  delCourse: async () => { if (!confirm("Delete this course, its lessons and uploaded files? This cannot be undone.")) return; try { await api("DELETE", "/admin/courses/" + E.id); dirty = false; toast("Course deleted"); go("#/admin/courses"); } catch (e) { toast(e.message, true); } },
+  addMod: () => { E.modules.push({ id: uid(), title: "New module", lessons: [] }); mark(); renderEditor(); },
+  delMod: (el) => { if (confirm("Delete this module and its lessons?")) { E.modules.splice(+el.dataset.m, 1); mark(); renderEditor(); } },
+  mvMod: (el) => { swap(E.modules, +el.dataset.m, +el.dataset.d); mark(); renderEditor(); },
+  addLes: (el) => { E.modules[+el.dataset.m].lessons.push({ id: uid(), title: "New lesson", blocks: [] }); mark(); renderEditor(); },
+  delLes: (el) => { if (confirm("Delete this lesson?")) { E.modules[+el.dataset.m].lessons.splice(+el.dataset.l, 1); mark(); renderEditor(); } },
+  mvLes: (el) => { swap(E.modules[+el.dataset.m].lessons, +el.dataset.l, +el.dataset.d); mark(); renderEditor(); },
+  addBlock: (el) => { const t = el.dataset.t, b = { id: uid(), type: t }; if (t === "embed") b.open_mode = "inline"; E.modules[+el.dataset.m].lessons[+el.dataset.l].blocks.push(b); mark(); renderEditor(); },
+  delBlock: (el) => { E.modules[+el.dataset.m].lessons[+el.dataset.l].blocks.splice(+el.dataset.b, 1); mark(); renderEditor(); },
+  mv: (el) => { swap(E.modules[+el.dataset.m].lessons[+el.dataset.l].blocks, +el.dataset.b, +el.dataset.d); mark(); renderEditor(); },
+  fmt: (el) => { const [c, v] = el.dataset.cmd.split(":"); if (c === "createLink") { const u = prompt("Link address (https://…)"); if (u) document.execCommand("createLink", false, u); } else document.execCommand(c, false, v || null); const ed = el.closest(".rte").querySelector("[data-ed]"); ed.dispatchEvent(new Event("input", { bubbles: true })); },
+  save: () => saveCourse(),
+};
+function swap(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+async function moveLesson(d) {
+  const i = P.flat.findIndex((l) => l.id === P.lid), n = P.flat[i + d]; if (!n) return;
+  P.lid = n.id; renderPlayer(); loadLesson();
+}
+const blk = (el) => E.modules[+el.dataset.m].lessons[+el.dataset.l].blocks[+el.dataset.b];
+document.addEventListener("mousedown", (ev) => { if (ev.target.closest("[data-act=fmt]")) ev.preventDefault(); });
+document.addEventListener("click", (ev) => { const el = ev.target.closest("[data-act]"); if (el && A[el.dataset.act]) { ev.preventDefault(); A[el.dataset.act](el, ev); } });
+document.addEventListener("submit", (ev) => { const f = ev.target.closest("[data-form]"); if (f) { ev.preventDefault(); submitAuth(f, f.dataset.form); } });
+document.addEventListener("input", (ev) => {
+  const t = ev.target;
+  if (t.matches("[data-range]")) { P.step = +t.value; renderStage(); const r = $("[data-range]"); r && r.focus(); return; }
+  if (!E) return;
+  if (t.dataset.c) { E[t.dataset.c] = t.value; mark(); }
+  else if (t.dataset.mt !== undefined) { E.modules[+t.dataset.mt].title = t.value; mark(); }
+  else if (t.hasAttribute("data-lt")) { E.modules[+t.dataset.m].lessons[+t.dataset.l].title = t.value; mark(); }
+  else if (t.dataset.f) { blk(t)[t.dataset.f] = t.value; if (t.dataset.f === "video_url" && t.value) delete blk(t).key; mark(); }
+  else if (t.hasAttribute("data-ed")) { blk(t).html = t.innerHTML; mark(); }
+});
+document.addEventListener("change", async (ev) => {
+  const t = ev.target; if (!t.dataset || !t.dataset.up) return;
+  const files = Array.from(t.files || []).sort(natural); t.value = ""; if (!files.length) return;
+  try {
+    if (t.dataset.up === "slides") {
+      const les = E.modules[+t.dataset.m].lessons[+t.dataset.l];
+      for (let i = 0; i < files.length; i++) { const info = await uploadFile(files[i], `slide ${i + 1}/${files.length}`); les.blocks.push({ id: uid(), type: "image", key: info.key, src: info.url_preview, alt: `Slide ${les.blocks.filter((b) => b.type === "image").length + 1}` }); }
+      toast(`${files.length} slides added — remember to save`);
+    } else if (t.dataset.up === "thumb") { const info = await uploadFile(files[0]); E.thumb = info.key; E.thumb_url = info.url_preview; }
+    else { const info = await uploadFile(files[0]); const b = blk(t); b.key = info.key; b.src = info.url_preview; if (t.dataset.up === "video") delete b.video_url; }
+    mark(); renderEditor();
+  } catch (e) { toast(e.message, true); const s = $("#upstat"); if (s) s.textContent = ""; }
+});
+document.addEventListener("keydown", (ev) => {
+  if (!P || !$("#stage") || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(ev.target.tagName) || ev.target.isContentEditable) return;
+  if (ev.key === "ArrowRight" && P.blocks && P.step < P.blocks.length - 1) { P.step++; renderStage(); }
+  else if (ev.key === "ArrowLeft" && P.step > 0) { P.step--; renderStage(); }
+  else if (ev.key === "f" || ev.key === "F") A.fs();
+});
+
+/* ---------------------------------------------------------------- router */
+async function route() {
+  if (S.token && !S.user) { try { S.user = (await api("GET", "/me")).user; } catch (_) { setAuth("", null); } }
+  if (dirty && !confirm("You have unsaved changes. Leave without saving?")) { return; }
+  dirty = false; if (!location.hash.startsWith("#/admin/course/")) E = null;
+  const [path, qs] = (location.hash || "#/").slice(1).split("?"), q = new URLSearchParams(qs || ""), seg = path.split("/").filter(Boolean);
+  const needLogin = (role) => { if (!S.user) { sessionStorage.setItem("grv_next", location.hash); go(role === "admin" ? "#/admin-login" : "#/login"); return true; } if (role === "admin" && S.user.role !== "admin") { go("#/catalog"); return true; } return false; };
+  if (!seg.length) return landing();
+  if (seg[0] === "login") return authPage("login");
+  if (seg[0] === "signup") return go("#/login");
+  if (seg[0] === "admin-login") return authPage("admin");
+  if (seg[0] === "catalog") { if (needLogin()) return; if (S.user.role === "admin") return go("#/admin"); return catalog(); }
+  if (seg[0] === "course") { if (needLogin()) return; return course(seg[1], q.get("l")); }
+  if (seg[0] === "admin") {
+    if (needLogin("admin")) return;
+    if (!seg[1]) return adminDash();
+    if (seg[1] === "courses") return adminCourses();
+    if (seg[1] === "students") return adminStudents();
+    if (seg[1] === "course" && seg[2]) return adminEditor(seg[2]);
+  }
+  page(`<div class="wrap center" style="padding:100px 0"><h1>404</h1><p class="muted">We couldn't find that page.</p><a class="btn" href="#/">Go home</a></div>`);
+}
+window.addEventListener("hashchange", route);
+document.addEventListener("fullscreenchange", () => {});
+route();
+</script>
+</body>
+</html>
