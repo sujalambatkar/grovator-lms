@@ -10,7 +10,6 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.environ.get("LOCAL_DATA") or os.path.join(ROOT, ".localdata")
 os.makedirs(os.path.join(DATA, "files", "uploads"), exist_ok=True)
 os.environ.setdefault("LOCAL_FILES", os.path.join(DATA, "files"))
-os.environ.setdefault("ADMIN_EMAIL", "admin@example.com")
 os.environ.setdefault("ADMIN_PASSWORD", "AdminPass12345")
 sys.path.insert(0, os.path.dirname(__file__))
 import handler as h  # noqa: E402
@@ -71,5 +70,5 @@ class Req(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8090"))
-    print(f"Grovator local server on http://localhost:{port}  (admin: {os.environ['ADMIN_EMAIL']} / {os.environ['ADMIN_PASSWORD']})")
+    print(f"Grovator local server on http://localhost:{port}  (admin password: {os.environ['ADMIN_PASSWORD']})")
     ThreadingHTTPServer(("", port), Req).serve_forever()

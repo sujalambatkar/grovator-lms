@@ -17,17 +17,16 @@ Open http://localhost:8090
 
 | Who | How to sign in |
 |---|---|
-| Admin | `admin@example.com` / `AdminPass12345` (local default only) at `#/admin-login` or the normal sign-in page |
-| Students | Created by the admin (see below). There is no public sign-up. |
+| Students | **Sign-in is cosmetic.** Any email and any password gets in. Nothing is sent to the server or stored there. |
+| Admin | any email + the admin password (`AdminPass12345` locally) at `#/admin-login`. This is the one real check, so strangers cannot edit courses. |
 
 Local data lives in `.localdata/` (git-ignored). Delete that folder to reset everything; the bundled course is re-installed.
 
 ## Everyday use
 
-1. Sign in as admin, open **Students**, paste one line per student: `email, password, name` (name optional). New emails get an account, existing ones get a new password. The list below the form keeps every ID and password, with **Change password** and **Delete** buttons.
-2. Give each student their email and password.
-3. Students sign in, see the catalog, and open the course (they are enrolled automatically).
-4. **Courses** lets you create, edit, publish or delete courses. Lessons can hold text, images, YouTube/Vimeo links, MP4 uploads and embedded pages. "Slide images (many)" uploads a whole exported slide deck in filename order.
+1. Share the site link with students. They type any email and password and see the catalog.
+2. Sign in as admin to manage courses.
+3. **Courses** lets you create, edit, publish or delete courses. Lessons can hold text, images, YouTube/Vimeo links, MP4 uploads and embedded pages. "Slide images (many)" uploads a whole exported slide deck in filename order.
 
 ## Project layout
 
@@ -63,7 +62,7 @@ python3 -m pytest -q tests
 Needs an AWS account, the AWS CLI and the SAM CLI. **This stack has not been deployed by the author yet: do a dry run in a throwaway account/stack before relying on it.**
 
 ```bash
-sam build && sam deploy --guided     # asks for AdminEmail, AdminPassword, AppSecret
+sam build && sam deploy --guided     # asks for AdminPassword
 python3 build.py
 aws s3 cp index.html s3://<SiteBucketName>/index.html --cache-control "no-cache"
 ```
@@ -72,19 +71,15 @@ The stack outputs `SiteUrl` (CloudFront, HTTPS). CloudFront serves `index.html` 
 
 ## How it works
 
-* **Accounts:** email + password (scrypt). Session tokens are stored hashed in DynamoDB for 14 days. Five wrong passwords lock an email for 15 minutes.
-* **Admin account:** created from `AdminEmail` / `AdminPassword` the first time it signs in.
-* **Files:** the browser uploads straight to S3 (presigned POST with size and type limits). Lessons return 6-hour download links only to signed-in users.
+* **No real accounts.** The student sign-in is a front-end illusion: the course content is readable by anyone who finds the URLs. Do not put anything private in the course.
+* **Admin:** the admin password (`AdminPassword`) is sent as an `X-Admin-Key` header on course-editing calls and checked on the server.
+* **Files:** the browser uploads straight to S3 (presigned POST with size and type limits). Lessons return 6-hour download links to anyone who opens them.
 * **Data:** one DynamoDB table (`pk`, `sk`, `d`). Locally the same code runs against a JSON file.
 * **Scale:** DynamoDB on-demand plus Lambda. API Gateway is throttled at 100 requests/s (burst 200) in `template.yaml`; raise it for bigger crowds.
 
 ## Known limitations
 
-* The admin's Students list keeps a readable copy of each password you hand out. Fine for a short event; delete the accounts afterwards.
-* No password-reset email, no self-service password change, no email verification.
-* The sign-up endpoint (`POST /signup`) still exists on the server although the UI no longer links to it. Remove the route in `api/handler.py` if you want accounts to be admin-created only.
-* Embedded pages only show if the other site allows framing; otherwise use the "Open in new tab" link.
-* Uploads are validated by declared type and size, not by file content.
+* No user tracking: there are no accounts, enrollments or progress.
 
 ## Licence
 

@@ -3,9 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 Description: Grovator LMS - one HTML file on S3/CloudFront + one Lambda + DynamoDB + S3 uploads
 
 Parameters:
-  AdminEmail: { Type: String }
   AdminPassword: { Type: String, NoEcho: true, MinLength: 10 }
-  AppSecret: { Type: String, NoEcho: true, MinLength: 24, Description: "Random string used to derive certificate codes" }
 
 Resources:
   Table:
@@ -46,9 +44,7 @@ Resources:
         Variables:
           TABLE: !Ref Table
           BUCKET: !Ref UploadsBucket
-          ADMIN_EMAIL: !Ref AdminEmail
           ADMIN_PASSWORD: !Ref AdminPassword
-          APP_SECRET: !Ref AppSecret
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
         - S3CrudPolicy: { BucketName: !Ref UploadsBucket }

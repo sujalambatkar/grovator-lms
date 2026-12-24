@@ -2,29 +2,25 @@
 
 Runs unchanged locally with an in-memory store (see local_server.py) so it can be tested without AWS.
 
+There are no user accounts: the sign-in screen in the front end is cosmetic. The only real check is the admin key
+(env ADMIN_PASSWORD, sent as the X-Admin-Key header) on the course-editing routes.
+
 DynamoDB single table (pk, sk, d = JSON string, ttl optional):
-  USER#<email>   PROFILE          user profile + password hash
-  USER#<email>   PROG#<course>    {last}
-  SESSION#<sha>  S                {email, role}                 (ttl)
-  LOGIN#<email>  F                {n}                           (ttl, lockout counter)
   COURSES        <course id>      course outline (meta + modules/lessons, no blocks)
   COURSE#<id>    <lesson id>      {blocks:[...]}
-  STAT#<name>    N                counters (students, enrollments:<course>)
+  META#seed      done             marker: bundled course was installed
 """
 import base64
-import hashlib
 import hmac
 import html as htmllib
 import json
 import os
 import re
-import secrets
 import time
 import uuid
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlparse
 
-SESSION_SECONDS = 14 * 24 * 3600
 MAX_IMAGE = 20 * 1024 * 1024
 MAX_VIDEO = 2 * 1024 * 1024 * 1024
 IMAGE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
@@ -214,31 +210,6 @@ def new_id() -> str:
     return uuid.uuid4().hex[:10]
 
 
-def hash_password(pw: str) -> str:
-    salt = secrets.token_bytes(16)
-    h = hashlib.scrypt(pw.encode(), salt=salt, n=2 ** 14, r=8, p=1, dklen=32)
-    return f"s1${salt.hex()}${h.hex()}"
-
-
-def check_password(pw: str, stored: str) -> bool:
-    try:
-        _, salt, h = stored.split("$")
-        got = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1, dklen=32)
-        return hmac.compare_digest(got.hex(), h)
-    except (ValueError, TypeError):
-        return False
-
-
-def normalize_phone(raw: str) -> str:
-    s = re.sub(r"[\s\-().]", "", raw or "")
-    if not re.fullmatch(r"\+?\d{10,15}", s):
-        raise HttpError(422, "Enter a valid phone number (10 to 15 digits, optional +country code).")
-    return s
-
-
-EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$")
-
-
 class _Clean(HTMLParser):
     ALLOWED = {"p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "h2", "h3", "h4", "blockquote", "code", "pre", "a", "hr"}
     VOID = {"br", "hr"}
@@ -361,83 +332,11 @@ def with_urls(blocks):
     return out
 
 
-# ---------------------------------------------------------------- auth
-def user_key(email):
-    return f"USER#{email}"
-
-
-def make_session(user) -> str:
-    token = secrets.token_urlsafe(32)
-    store.put(f"SESSION#{hashlib.sha256(token.encode()).hexdigest()}", "S", {"email": user["email"], "role": user["role"]},
-              ttl=now() + SESSION_SECONDS)
-    return token
-
-
-def public_user(u):
-    return {"email": u["email"], "name": u["name"], "phone": u.get("phone"), "role": u["role"]}
-
-
-def current_user(req, required=True):
-    auth = req["headers"].get("authorization", "")
-    token = auth[7:] if auth.lower().startswith("bearer ") else ""
-    s = store.get(f"SESSION#{hashlib.sha256(token.encode()).hexdigest()}", "S") if token else None
-    u = store.get(user_key(s["email"]), "PROFILE") if s else None
-    if not u and required:
-        raise HttpError(401, "Please log in.")
-    return u
-
-
+# ---------------------------------------------------------------- admin key
 def require_admin(req):
-    u = current_user(req)
-    if u["role"] != "admin":
-        raise HttpError(403, "Admins only.")
-    return u
-
-
-def r_signup(req, body):
-    name, email = str(body.get("name", "")).strip(), str(body.get("email", "")).strip().lower()
-    pw = str(body.get("password", ""))
-    if len(name) < 2 or len(name) > 100:
-        raise HttpError(422, "Enter your full name.")
-    if not EMAIL_RE.match(email):
-        raise HttpError(422, "Enter a valid email address.")
-    if len(pw) < 8 or len(pw) > 200:
-        raise HttpError(422, "Password must be at least 8 characters.")
-    u = {"email": email, "name": name, "phone": normalize_phone(body.get("phone", "")), "role": "student",
-         "pw": hash_password(pw), "created": now()}
-    if not store.put(user_key(email), "PROFILE", u, if_absent=True):
-        raise HttpError(409, "An account with this email already exists. Try logging in.")
-    store.incr("STAT#students", "N")
-    return {"token": make_session(u), "user": public_user(u)}
-
-
-def r_login(req, body):
-    email, pw, portal = str(body.get("email", "")).strip().lower(), str(body.get("password", "")), body.get("portal", "student")
-    fails = store.get(f"LOGIN#{email}", "F") or {"n": 0}
-    if fails["n"] >= 5:
-        raise HttpError(429, "Too many wrong attempts. Try again in 15 minutes.")
-    u = store.get(user_key(email), "PROFILE")
-    if not u and cfg("ADMIN_EMAIL") and email == cfg("ADMIN_EMAIL").lower() and cfg("ADMIN_PASSWORD") \
-            and hmac.compare_digest(pw, cfg("ADMIN_PASSWORD")):
-        u = {"email": email, "name": cfg("ADMIN_NAME", "Administrator"), "role": "admin", "pw": hash_password(pw), "created": now()}
-        store.put(user_key(email), "PROFILE", u)
-    ok = bool(u) and check_password(pw, u["pw"]) and (portal != "admin" or u["role"] == "admin")
-    if not ok:
-        store.put(f"LOGIN#{email}", "F", {"n": fails["n"] + 1}, ttl=now() + 900)
-        raise HttpError(401, "Wrong email or password.")
-    store.delete(f"LOGIN#{email}", "F")
-    return {"token": make_session(u), "user": public_user(u)}
-
-
-def r_logout(req, body):
-    auth = req["headers"].get("authorization", "")
-    if auth.lower().startswith("bearer "):
-        store.delete(f"SESSION#{hashlib.sha256(auth[7:].encode()).hexdigest()}", "S")
-    return {"ok": True}
-
-
-def r_me(req, body):
-    return {"user": public_user(current_user(req))}
+    key, want = req["headers"].get("x-admin-key", ""), cfg("ADMIN_PASSWORD")
+    if not want or not hmac.compare_digest(key.encode(), want.encode()):
+        raise HttpError(401, "Wrong admin password.")
 
 
 # ---------------------------------------------------------------- courses
@@ -452,60 +351,39 @@ def lesson_count(c):
     return sum(len(m["lessons"]) for m in c["modules"])
 
 
-def card(c, user):
-    out = {"id": c["id"], "title": c["title"], "short": c.get("short", ""), "level": c.get("level", ""),
-           "instructor": c.get("instructor", ""), "status": c["status"], "lessons": lesson_count(c),
-           "thumb": files.get_url(c["thumb"]) if c.get("thumb") else None}
-    if user["role"] == "student":
-        p = store.get(user_key(user["email"]), f"PROG#{c['id']}")
-        out.update(started=bool(p), last=(p or {}).get("last"))
-    return out
+def card(c):
+    return {"id": c["id"], "title": c["title"], "short": c.get("short", ""), "level": c.get("level", ""),
+            "instructor": c.get("instructor", ""), "status": c["status"], "lessons": lesson_count(c),
+            "thumb": files.get_url(c["thumb"]) if c.get("thumb") else None}
 
 
 def r_courses(req, body):
-    u = current_user(req)
     cs = [c for _, c in store.query("COURSES")]
     if not cs and install_seed():
         cs = [c for _, c in store.query("COURSES")]
-    if u["role"] != "admin":
-        cs = [c for c in cs if c["status"] == "published"]
+    cs = [c for c in cs if c["status"] == "published"]
     cs.sort(key=lambda c: c.get("created", 0), reverse=True)
-    return {"items": [card(c, u) for c in cs]}
+    return {"items": [card(c) for c in cs]}
+
+
+def published(cid):
+    c = course_outline(cid)
+    if c["status"] != "published":
+        raise HttpError(404, "Course not found.")
+    return c
 
 
 def r_course(req, body, cid):
-    u = current_user(req)
-    c = course_outline(cid)
-    if c["status"] != "published" and u["role"] != "admin":
-        raise HttpError(404, "Course not found.")
-    p = None
-    if u["role"] == "student":
-        # open access: the first time a logged-in student opens a published course they are enrolled
-        if store.put(user_key(u["email"]), f"PROG#{cid}", {"last": None}, if_absent=True):
-            store.incr("STAT#enrollments", cid)
-        p = store.get(user_key(u["email"]), f"PROG#{cid}")
-    out = {"id": c["id"], "title": c["title"], "short": c.get("short", ""), "description": c.get("description", ""),
-           "preview": u["role"] == "admin", "last": (p or {}).get("last"),
-           "modules": [{"id": m["id"], "title": m["title"], "lessons": [{"id": l["id"], "title": l["title"]}
-                                                                          for l in m["lessons"]]} for m in c["modules"]]}
-    return out
+    c = published(cid)
+    return {"id": c["id"], "title": c["title"], "short": c.get("short", ""), "description": c.get("description", ""),
+            "modules": [{"id": m["id"], "title": m["title"], "lessons": [{"id": l["id"], "title": l["title"]}
+                                                                           for l in m["lessons"]]} for m in c["modules"]]}
 
 
 def r_lesson(req, body, cid, lid):
-    u = current_user(req)
-    c = course_outline(cid)
-    if c["status"] != "published" and u["role"] != "admin":
-        raise HttpError(404, "Course not found.")
+    c = published(cid)
     if not any(l["id"] == lid for m in c["modules"] for l in m["lessons"]):
         raise HttpError(404, "Lesson not found.")
-    if u["role"] == "student":
-        p = store.get(user_key(u["email"]), f"PROG#{cid}")
-        if p is None:  # lesson opened directly: enroll as well
-            r_course(req, None, cid)
-            p = store.get(user_key(u["email"]), f"PROG#{cid}")
-        if p.get("last") != lid:
-            p["last"] = lid
-            store.put(user_key(u["email"]), f"PROG#{cid}", p)
     return {"id": lid, "blocks": with_urls((store.get(f"COURSE#{cid}", lid) or {"blocks": []})["blocks"])}
 
 
@@ -620,76 +498,13 @@ def r_admin_upload(req, body):
 def r_admin_stats(req, body):
     require_admin(req)
     cs = [c for _, c in store.query("COURSES")]
-    rows = []
-    for c in cs:
-        enr = (store.get("STAT#enrollments", c["id"]) or {"n": 0})["n"]
-        rows.append({"id": c["id"], "title": c["title"], "status": c["status"], "enrolled": enr})
-    return {"students": (store.get("STAT#students", "N") or {"n": 0})["n"],
-            "courses": len(cs), "published": sum(1 for c in cs if c["status"] == "published"),
-            "lessons": sum(lesson_count(c) for c in cs), "enrollments": sum(r["enrolled"] for r in rows), "courses_stats": rows}
-
-
-def r_admin_users(req, body):
-    """Create student accounts or reset passwords. Body: {"users": [{"email","password","name"?}, ...]} (max 1000)."""
-    require_admin(req)
-    rows = body.get("users")
-    if not isinstance(rows, list) or not 1 <= len(rows) <= 1000:
-        raise HttpError(422, "Send between 1 and 1000 accounts.")
-    out = []
-    for r in rows:
-        email, pw = str(r.get("email", "")).strip().lower(), str(r.get("password", ""))
-        res = {"email": email}
-        if not EMAIL_RE.match(email):
-            res["error"] = "Not a valid email."
-        elif len(pw) < 8 or len(pw) > 200:
-            res["error"] = "Password must be at least 8 characters."
-        else:
-            u = store.get(user_key(email), "PROFILE")
-            if u:
-                u["pw"] = hash_password(pw)
-                store.put(user_key(email), "PROFILE", u)
-                res["status"] = "password changed"
-            else:
-                name = str(r.get("name", "")).strip()[:100] or email.split("@")[0]
-                store.put(user_key(email), "PROFILE", {"email": email, "name": name, "phone": "", "role": "student",
-                                                         "pw": hash_password(pw), "created": now()})
-                store.incr("STAT#students", "N")
-                res["status"] = "created"
-            store.delete(f"LOGIN#{email}", "F")  # clears any lockout
-            prof = store.get(user_key(email), "PROFILE")
-            # admin-visible copy of the password the admin handed out (shown on the Students page)
-            store.put("ROSTER", email, {"email": email, "name": prof["name"], "password": pw, "created": prof.get("created", now())})
-        out.append(res)
-    return {"results": out}
-
-
-def r_admin_users_list(req, body):
-    require_admin(req)
-    return {"items": sorted((d for _, d in store.query("ROSTER")), key=lambda d: d["email"])}
-
-
-def r_admin_user_delete(req, body):
-    require_admin(req)
-    email = str(body.get("email", "")).strip().lower()
-    u = store.get(user_key(email), "PROFILE")
-    if not u or u["role"] != "student":
-        raise HttpError(404, "No student with that email.")
-    for sk, _ in store.query(user_key(email)):
-        if sk.startswith("PROG#"):
-            store.incr("STAT#enrollments", sk[5:], -1)
-        store.delete(user_key(email), sk)
-    store.delete("ROSTER", email)
-    store.delete(f"LOGIN#{email}", "F")
-    store.incr("STAT#students", "N", -1)
-    return {"ok": True}
+    return {"courses": len(cs), "published": sum(1 for c in cs if c["status"] == "published"),
+            "lessons": sum(lesson_count(c) for c in cs)}
 
 
 ROUTES = [
-    ("POST", r"/signup", r_signup), ("POST", r"/login", r_login), ("POST", r"/logout", r_logout), ("GET", r"/me", r_me),
-    ("GET", r"/courses", r_courses), ("GET", r"/courses/(\w+)", r_course),
-    ("GET", r"/courses/(\w+)/lessons/([\w-]+)", r_lesson), 
-    ("GET", r"/admin/stats", r_admin_stats), ("POST", r"/admin/users", r_admin_users), ("GET", r"/admin/users", r_admin_users_list),
-    ("POST", r"/admin/users/delete", r_admin_user_delete), ("POST", r"/admin/courses", r_admin_create),
+    ("GET", r"/courses", r_courses), ("GET", r"/courses/(\w+)", r_course), ("GET", r"/courses/(\w+)/lessons/([\w-]+)", r_lesson),
+    ("GET", r"/admin/check", r_admin_stats), ("GET", r"/admin/stats", r_admin_stats), ("POST", r"/admin/courses", r_admin_create),
     ("GET", r"/admin/courses/(\w+)", r_admin_course_get), ("PUT", r"/admin/courses/(\w+)", r_admin_save),
     ("DELETE", r"/admin/courses/(\w+)", r_admin_delete), ("POST", r"/admin/upload", r_admin_upload),
 ]
