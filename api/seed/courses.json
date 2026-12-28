@@ -25,15 +25,27 @@
       {
        "id": "9wavliiqc2",
        "title": "Artificial Intelligence"
-      },
+      }
+     ]
+    },
+    {
+     "id": "efabfb7e09",
+     "title": "IoT",
+     "lessons": [
       {
        "id": "qxyree2nk3",
-       "title": "Iot Fundamentals"
+       "title": "IoT Fundamentals"
       },
       {
        "id": "2nuiqcydi1",
        "title": "Home and Building Fire Safety Solution"
-      },
+      }
+     ]
+    },
+    {
+     "id": "aa486031a3",
+     "title": "Robotics",
+     "lessons": [
       {
        "id": "fyingdfo9q",
        "title": "Robotics Fundamentals"
