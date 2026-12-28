@@ -12,7 +12,7 @@
    "modules": [
     {
      "id": "wjnwceq9v4",
-     "title": "New module",
+     "title": "Modules",
      "lessons": [
       {
        "id": "gnryrgjosh",
@@ -25,6 +25,16 @@
       {
        "id": "9wavliiqc2",
        "title": "Artificial Intelligence"
+      }
+     ]
+    },
+    {
+     "id": "aa486031a3",
+     "title": "Untitled module",
+     "lessons": [
+      {
+       "id": "h9899etoa4",
+       "title": "Virtual Lab Grovator"
       }
      ]
     },
@@ -43,16 +53,12 @@
      ]
     },
     {
-     "id": "aa486031a3",
+     "id": "c57f35fedb",
      "title": "Robotics",
      "lessons": [
       {
        "id": "fyingdfo9q",
        "title": "Robotics Fundamentals"
-      },
-      {
-       "id": "h9899etoa4",
-       "title": "Virtual Lab Grovator"
       }
      ]
     }
@@ -445,7 +451,7 @@
      {
       "id": "qosjoo8yny",
       "type": "image",
-      "key": "uploads/0204dab83364478987a7e48804d8e760.png",
+      "key": "uploads/bd36a7ea97974eb287a03d1bb0b1f149.png",
       "alt": "Slide 5",
       "caption": ""
      },
