@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fire Detection AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,#fff4ec,#f3f4fe 40%,#f1f5fd);color:#171a3a;line-height:1.55;min-height:100vh;padding:28px 16px 60px}
+.wrap{max-width:980px;margin:0 auto}
+header{position:relative;overflow:hidden;border-radius:24px;color:#fff;padding:32px 36px;background:linear-gradient(120deg,#2b0f3f,#8e1f4d 50%,#f26b1d);box-shadow:0 18px 40px rgba(142,31,77,.25)}
+header .tag{display:inline-block;background:rgba(255,255,255,.18);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;letter-spacing:.1em}
+header h1{font-size:38px;margin:12px 0 6px;letter-spacing:-.02em}
+header p{max-width:560px;opacity:.9}
+#hero{position:absolute;right:24px;bottom:0;width:210px;height:190px}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:18px 0}
+nav button{display:flex;align-items:center;gap:8px;justify-content:center;padding:14px 6px;border:2px solid #e3e4f6;background:#fff;border-radius:14px;font:600 14px inherit;font-family:inherit;color:#59608a;cursor:pointer;transition:.2s}
+nav button b{width:26px;height:26px;border-radius:50%;background:#eef0fd;color:#4b3fd1;display:grid;place-items:center;font-size:13px;flex:none}
+nav button:hover:not(:disabled){transform:translateY(-2px)}
+nav button.on{background:linear-gradient(120deg,#e0433a,#f5821f);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(224,67,58,.3)}
+nav button.on b{background:rgba(255,255,255,.25);color:#fff}
+nav button.done:not(.on) b{background:#d9f5e5;color:#0c8a4f}
+nav button:disabled{opacity:.5;cursor:not-allowed}
+.card{background:#fff;border:1px solid #e8e9f7;border-radius:22px;padding:34px;box-shadow:0 10px 30px rgba(40,40,100,.06)}
+section{display:none}section.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h2{font-size:25px;margin-bottom:10px}
+h3{font-size:18px;margin:26px 0 10px}
+.why,.inside{border-radius:14px;padding:16px 20px;margin:18px 0}
+.why{background:#f3f4ff;border:1px solid #dcdefa}
+.inside{background:#17152e;color:#e9e8ff}
+.why h4,.inside h4{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;color:#4b3fd1}
+.inside h4{color:#ffb266}
+.btn{border:0;border-radius:12px;padding:13px 24px;font:700 15px inherit;font-family:inherit;color:#fff;background:linear-gradient(120deg,#4b46d8,#7c3aed);cursor:pointer;transition:.2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(75,70,216,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#eef0fd;color:#3d36b8}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.next{display:flex;justify-content:flex-end;margin-top:26px}
+.grid{display:grid;gap:14px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
+.tile{border:1px solid #e6e7f7;border-radius:14px;padding:16px;background:#fbfbff}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.fire{background:#ffe7dc;color:#c2410c}.safe{background:#dcf5e8;color:#0b7a46}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.thumbs figure{text-align:center;font-size:11px;font-weight:700}
+.thumbs canvas{width:100%;aspect-ratio:1;border-radius:10px;cursor:pointer;display:block;border:3px solid transparent}
+.thumbs .bad canvas{border-color:#e11d48}
+.choice{cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.choice:has(input:checked){border-color:#7c3aed;background:#f5f0ff}
+.pix{image-rendering:pixelated;border-radius:8px}
+.nums{font:11px ui-monospace,Menlo,monospace;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.nums span{padding:4px 2px;text-align:center;border-radius:4px;color:#fff;text-shadow:0 1px 2px #000}
+.bar{height:12px;background:#e8e9f7;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b46d8,#f5821f);transition:width .2s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat{background:#f6f7ff;border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px}.stat span{font-size:12px;color:#646a93;font-weight:600}
+.chart{width:100%;height:190px;border:1px solid #e6e7f7;border-radius:14px}
+.maps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.maps canvas{width:62px;height:62px;image-rendering:pixelated;border-radius:6px;background:#000}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;color:#4b3fd1}
+pre{background:#17152e;color:#d8d6ff;padding:16px;border-radius:12px;overflow:auto;font-size:13px;margin-top:8px}
+.matrix{display:grid;grid-template-columns:120px 1fr 1fr;gap:8px;text-align:center;font-size:13px;font-weight:700;align-items:center}
+.matrix div{padding:12px;border-radius:10px}
+.good{background:#dcf5e8}.wrong{background:#ffe1e6}.matrix b{display:block;font-size:28px}
+.verdict{border-radius:14px;padding:18px;margin:16px 0;font-weight:600}
+.lead{font-size:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.act{border:2px solid #e3e4f6;background:#fff;border-radius:12px;padding:13px 18px;font-family:inherit;font-size:15px;font-weight:700;color:#171a3a;cursor:pointer}
+.act.main{background:#e0433a;border-color:#e0433a;color:#fff}
+.act.on{outline:3px solid #7c3aed;outline-offset:2px}
+.stage{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:14px;align-items:start}
+.view{position:relative}.view canvas{display:block;width:100%;border-radius:18px;border:5px solid #2c2a48}
+.view span{position:absolute;left:16px;top:16px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:700;padding:4px 12px;border-radius:12px}
+.side{display:flex;flex-direction:column;gap:12px}
+#eye{width:110px;height:110px;margin-top:8px}
+.side .bar{margin:10px 0 6px;height:18px}
+#answer{border-radius:16px;padding:18px;text-align:center}
+#answer small{display:block;font-weight:700;font-size:14px}
+#answer b{display:block;font-size:38px;line-height:1.2;margin:4px 0}
+#answer.ok{background:#dcf5e8;color:#0b6b3d}
+#answer.wait{background:#fff1cc;color:#7a5200}
+#answer.danger{background:#d61f2c;color:#fff;animation:flash .5s infinite alternate}
+@keyframes flash{from{box-shadow:0 0 0 #f00}to{box-shadow:0 0 24px #ff3b1f}}
+#toast{position:fixed;left:50%;bottom:24px;visibility:hidden;transform:translate(-50%,150%);background:#17152e;color:#fff;padding:12px 22px;border-radius:30px;font-weight:600;transition:.3s;z-index:9;max-width:92vw}
+#toast.show{visibility:visible;transform:translate(-50%,0)}
+@media(max-width:760px){nav{grid-template-columns:repeat(3,1fr)}.g3,.g2,.stats{grid-template-columns:1fr 1fr}.stage{grid-template-columns:1fr}#hero{display:none}.card{padding:20px}}
+/* two tabs, view fixed on the left */
+header h1{margin:0;font-size:30px}
+nav{grid-template-columns:1fr 1fr}
+section.cols.on{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+.left{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px}
+ol{padding-left:22px;margin:8px 0 18px}
+@media(max-width:860px){section.cols.on{grid-template-columns:1fr}.left{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Fire Detection AI</h1></header>
+<nav><button class="on" id="tabTrain">Training</button><button id="tabTest">Testing</button></nav>
+<div class="card">
+
+<section id="trainPage" class="on">
+  <h2>How to train</h2>
+  <ol>
+    <li>Choose how many pictures to train on.</li>
+    <li>Press <b>Train the model</b> and wait. Keep this page open.</li>
+    <li>When it says done, open <b>Testing</b>.</li>
+  </ol>
+  <div class="grid g3">
+    <label class="tile choice"><input type="radio" name="n" value="120"><span><b>Small</b><br>120 pictures</span></label>
+    <label class="tile choice"><input type="radio" name="n" value="360"><span><b>Medium</b><br>360 pictures</span></label>
+    <label class="tile choice"><input type="radio" name="n" value="720" checked><span><b>Large</b><br>720 pictures</span></label>
+  </div>
+  <label class="tile choice" style="margin-top:12px"><input type="checkbox" id="tricky" checked><span><b>Include look-alikes</b> (lamps, sunsets, orange balls, red flowers)</span></label>
+  <div class="row"><button class="btn" id="train">Train the model</button><b id="msg" aria-live="polite"></b></div>
+  <div class="bar"><i id="tbar"></i></div>
+  <h3>Pictures being used</h3>
+  <div class="thumbs" id="samples"></div>
+</section>
+
+<section id="testPage" class="cols">
+  <div class="left">
+    <div class="view"><span>The room</span><canvas id="room" width="480" height="480"></canvas></div>
+    <div id="answer" aria-live="polite"><small>The AI answers</small><b id="ans"></b><span id="ansSub"></span></div>
+  </div>
+  <div>
+    <h2>How to test</h2>
+    <ol>
+      <li>Press a button to change the room.</li>
+      <li>Watch what your AI says.</li>
+      <li>If it is often wrong, train again with more pictures.</li>
+    </ol>
+    <p id="testMsg"></p>
+    <div class="acts">
+      <button class="act main" data-k="fire">Start a fire</button>
+      <button class="act" data-k="lamp">Turn on a lamp</button>
+      <button class="act" data-k="sunset">Show a sunset</button>
+      <button class="act" data-k="ball">Add an orange ball</button>
+      <button class="act" data-k="flower">Add red flowers</button>
+      <button class="act" data-k="room">Empty the room</button>
+    </div>
+    <div class="tile"><b>What the AI sees</b><br><canvas id="eye" class="pix" width="32" height="32"></canvas><div class="bar" style="margin:10px 0 6px"><i id="meter"></i></div><div id="eyeTxt"></div></div>
+    <p style="margin-top:12px"><label><input type="checkbox" id="snd" checked> Alarm sound</label></p>
+  </div>
+</section>
+</div>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- drawing ---------- */
+const KINDS=['room','lamp','sunset','ball','flower'], NAMES={room:'Room',lamp:'Lamp',sunset:'Sunset',ball:'Orange ball',flower:'Red flowers',fire:'Fire'};
+function makeScene(kind,r){
+  return {kind,seed:r()*1e9|0,hue:r()*360,light:22+r()*55,x:.2+r()*.6,size:.3+r()*.4,y:.72+r()*.2};
+}
+function circle(c,x,y,rad,col){c.fillStyle=col;c.beginPath();c.arc(x,y,rad,0,7);c.fill()}
+function flame(c,x,y,h,t,seed){
+  const g=c.createRadialGradient(x,y-h*.35,0,x,y-h*.35,h);
+  g.addColorStop(0,'rgba(255,150,30,.5)');g.addColorStop(1,'rgba(255,100,0,0)');
+  circle(c,x,y-h*.35,h,g);
+  [['#e8320f',1,.72],['#ff8a00',.76,.55],['#ffd91f',.5,.36],['#fff6b0',.26,.2]].forEach(([col,hs,ws],i)=>{
+    const H=h*hs,W=h*ws;
+    c.fillStyle=col;c.beginPath();c.moveTo(x-W/2,y);
+    const tips=[[-.42,.55],[-.2,.34],[-.02,1],[.2,.38],[.4,.66]];
+    let px=x-W/2,py=y;
+    tips.forEach(([dx,dh],k)=>{
+      const w=Math.sin(t*7+k*2.1+seed%10+i)*.09;
+      const tx=x+(dx+w)*W,ty=y-H*dh*(1+w);
+      c.quadraticCurveTo(px-W*.04,(py+ty)/2,tx,ty);
+      const vx=x+(dx+.11)*W,vy=y-H*.22;
+      c.quadraticCurveTo(tx+W*.02,(ty+vy)/2,vx,vy);px=vx;py=vy;
+    });
+    c.quadraticCurveTo(x+W*.62,y-H*.08,x+W/2,y);
+    c.quadraticCurveTo(x,y+H*.07,x-W/2,y);c.fill();
+  });
+}
+/* draws one room on a square canvas of side S */
+function drawScene(c,S,sc,t=0){
+  const r=rng(sc.seed);
+  c.clearRect(0,0,S,S);
+  c.fillStyle=`hsl(${sc.hue},${14+r()*22}%,${sc.light}%)`;c.fillRect(0,0,S,S);
+  c.fillStyle=`hsl(${20+r()*30},${15+r()*20}%,${16+r()*28}%)`;c.fillRect(0,S*.72,S,S*.28);
+  // furniture and frames
+  for(let i=0,n=1+(r()*3|0);i<n;i++){
+    c.fillStyle=`hsl(${170+r()*120},${20+r()*35}%,${18+r()*45}%)`;
+    const w=S*(.12+r()*.22),h=S*(.1+r()*.2),x=r()*(S-w),top=r()<.5;
+    c.fillRect(x,top?S*(.08+r()*.2):S*.72-h,w,h);
+  }
+  const x=sc.x*S,s=sc.size*S;
+  if(sc.kind==='fire') flame(c,x,sc.y*S,s*1.15,t,sc.seed);
+  if(sc.kind==='lamp'){
+    const y=S*(.28+r()*.2),w=s*.55;
+    const g=c.createRadialGradient(x,y+w*.3,0,x,y+w*.3,w*1.3);
+    g.addColorStop(0,'rgba(255,225,120,.8)');g.addColorStop(1,'rgba(255,210,80,0)');circle(c,x,y+w*.3,w*1.3,g);
+    c.fillStyle='#4a4040';c.fillRect(x-S*.012,y,S*.024,S*.85-y);c.fillRect(x-w*.3,S*.83,w*.6,S*.03);
+    c.fillStyle=r()<.5?'#ffcf4a':'#ff9d3b';c.beginPath();c.moveTo(x-w*.3,y-w*.3);c.lineTo(x+w*.3,y-w*.3);c.lineTo(x+w*.55,y+w*.3);c.lineTo(x-w*.55,y+w*.3);c.fill();
+  }
+  if(sc.kind==='sunset'){
+    const w=S*(.4+sc.size*.55),h=w*.75,wx=Math.max(3,Math.min(S-w-3,x-w/2)),wy=S*.09;
+    const g=c.createLinearGradient(0,wy,0,wy+h);g.addColorStop(0,'#7b3b8c');g.addColorStop(.5,'#f0603a');g.addColorStop(1,'#ffb03a');
+    c.fillStyle=g;c.fillRect(wx,wy,w,h);
+    circle(c,wx+w*(.25+r()*.5),wy+h*.66,w*.13,'#ffe66b');
+    c.fillStyle='#35213f';c.fillRect(wx,wy+h*.8,w,h*.2);
+    c.strokeStyle='#eee6da';c.lineWidth=S*.03;c.strokeRect(wx,wy,w,h);
+    c.beginPath();c.moveTo(wx+w/2,wy);c.lineTo(wx+w/2,wy+h);c.stroke();
+  }
+  if(sc.kind==='ball'){
+    const R=s*.3,y=sc.y*S-R*.4;
+    circle(c,x,y,R,'#f26a0f');circle(c,x-R*.32,y-R*.32,R*.3,'#ff9a45');
+    c.strokeStyle='#5a2305';c.lineWidth=S*.012;c.beginPath();c.moveTo(x-R,y);c.lineTo(x+R,y);c.moveTo(x,y-R);c.lineTo(x,y+R);c.stroke();
+  }
+  if(sc.kind==='flower'){
+    const y=sc.y*S;
+    for(let i=0;i<5;i++){
+      const fx=x+(r()-.5)*s*.9,fy=y-s*(.35+r()*.5);
+      c.strokeStyle='#2f7a37';c.lineWidth=S*.015;c.beginPath();c.moveTo(x,y-s*.2);c.lineTo(fx,fy);c.stroke();
+      circle(c,fx,fy,s*.12,r()<.5?'#e0223c':'#f2541b');circle(c,fx,fy,s*.04,'#ffd91f');
+    }
+    c.fillStyle='#7d5a46';c.fillRect(x-s*.18,y-s*.28,s*.36,s*.3);
+  }
+}
+const big=document.createElement('canvas');big.width=big.height=96;const bctx=big.getContext('2d');
+const small=document.createElement('canvas');small.width=small.height=32;const sctx=small.getContext('2d',{willReadFrequently:true});
+function toInput(sc,t=0){
+  drawScene(bctx,96,sc,t);sctx.drawImage(big,0,0,32,32);
+  const d=sctx.getImageData(0,0,32,32).data,x=new Float32Array(3072);
+  for(let p=0;p<1024;p++)for(let k=0;k<3;k++)x[k*1024+p]=d[p*4+k]/255-.5;
+  return x;
+}
+
+/* ---------- the CNN, written from scratch ---------- */
+let P,M,V,step;
+function initModel(){
+  const r=rng(Math.random()*1e9);
+  const rand=(n,fan)=>Float32Array.from({length:n},()=>(r()*2-1)*Math.sqrt(6/fan));
+  P=[rand(8*27,27),new Float32Array(8),rand(16*72,72),new Float32Array(16),rand(16*32,32),new Float32Array(16),rand(16,16),new Float32Array(1)];
+  M=P.map(a=>new Float32Array(a.length));V=P.map(a=>new Float32Array(a.length));step=0;
+}
+const zeros=()=>P.map(a=>new Float32Array(a.length));
+function forward(x){
+  const [w1,b1,w2,b2,w3,b3,w4,b4]=P;
+  const c1=new Float32Array(8*900);
+  for(let f=0;f<8;f++){
+    const o=f*900;
+    for(let i=0;i<900;i++)c1[o+i]=b1[f];
+    for(let k=0;k<3;k++)for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+      const w=w1[f*27+k*9+a*3+b];
+      for(let y=0;y<30;y++){const src=k*1024+(y+a)*32+b,dst=o+y*30;for(let z=0;z<30;z++)c1[dst+z]+=w*x[src+z];}
+    }
+    for(let i=0;i<900;i++)if(c1[o+i]<0)c1[o+i]=0;
+  }
+  const p=new Float32Array(8*225),pi=new Int32Array(8*225);
+  for(let f=0;f<8;f++)for(let y=0;y<15;y++)for(let z=0;z<15;z++){
+    let best=f*900+y*60+z*2;
+    for(const j of [best+1,best+30,best+31])if(c1[j]>c1[best])best=j;
+    p[f*225+y*15+z]=c1[best];pi[f*225+y*15+z]=best;
+  }
+  const c2=new Float32Array(16*169);
+  for(let g=0;g<16;g++){
+    const o=g*169;
+    for(let i=0;i<169;i++)c2[o+i]=b2[g];
+    for(let f=0;f<8;f++)for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+      const w=w2[g*72+f*9+a*3+b];
+      for(let y=0;y<13;y++){const src=f*225+(y+a)*15+b,dst=o+y*13;for(let z=0;z<13;z++)c2[dst+z]+=w*p[src+z];}
+    }
+    for(let i=0;i<169;i++)if(c2[o+i]<0)c2[o+i]=0;
+  }
+  const feat=new Float32Array(32),mi=new Int32Array(16);
+  for(let g=0;g<16;g++){
+    let max=0,at=g*169,sum=0;
+    for(let i=g*169;i<g*169+169;i++){sum+=c2[i];if(c2[i]>max){max=c2[i];at=i}}
+    feat[g]=max;feat[16+g]=sum/169*4;mi[g]=at;
+  }
+  const h=new Float32Array(16);
+  for(let j=0;j<16;j++){let s=b3[j];for(let i=0;i<32;i++)s+=w3[j*32+i]*feat[i];h[j]=s>0?s:s*.1;}
+  let s=b4[0];for(let j=0;j<16;j++)s+=w4[j]*h[j];
+  return {x,c1,p,pi,c2,feat,mi,h,y:1/(1+Math.exp(-s))};
+}
+function backward(o,label,G){
+  const [ , ,w2, ,w3, ,w4]=P;const [g1,gb1,g2,gb2,g3,gb3,g4,gb4]=G;
+  const d=o.y-label;gb4[0]+=d;
+  const df=new Float32Array(32);
+  for(let j=0;j<16;j++){
+    g4[j]+=d*o.h[j];const dh=d*w4[j]*(o.h[j]>0?1:.1);gb3[j]+=dh;
+    for(let i=0;i<32;i++){g3[j*32+i]+=dh*o.feat[i];df[i]+=dh*w3[j*32+i];}
+  }
+  const dp=new Float32Array(8*225);
+  for(let g=0;g<16;g++){
+    for(let y=0;y<13;y++)for(let z=0;z<13;z++){
+      const i=g*169+y*13+z;if(o.c2[i]<=0)continue;
+      let dc=df[16+g]*4/169;if(i===o.mi[g])dc+=df[g];
+      gb2[g]+=dc;
+      for(let f=0;f<8;f++)for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+        const wi=g*72+f*9+a*3+b,pj=f*225+(y+a)*15+z+b;
+        g2[wi]+=dc*o.p[pj];dp[pj]+=dc*w2[wi];
+      }
+    }
+  }
+  for(let q=0;q<1800;q++){
+    const i=o.pi[q],dc=dp[q];if(dc===0||o.c1[i]<=0)continue;
+    const f=i/900|0,y=(i%900)/30|0,z=i%30;gb1[f]+=dc;
+    for(let k=0;k<3;k++)for(let a=0;a<3;a++)for(let b=0;b<3;b++)g1[f*27+k*9+a*3+b]+=dc*o.x[k*1024+(y+a)*32+z+b];
+  }
+}
+function adam(G,n,lr){
+  step++;const c1=1-Math.pow(.9,step),c2=1-Math.pow(.999,step);
+  P.forEach((p,a)=>{for(let i=0;i<p.length;i++){
+    const g=G[a][i]/n;M[a][i]=.9*M[a][i]+.1*g;V[a][i]=.999*V[a][i]+.001*g*g;
+    p[i]-=lr*(M[a][i]/c1)/(Math.sqrt(V[a][i]/c2)+1e-8);
+  }});
+}
+const flip=x=>{const o=new Float32Array(3072);for(let k=0;k<3;k++)for(let y=0;y<32;y++)for(let z=0;z<32;z++)o[k*1024+y*32+z]=x[k*1024+y*32+31-z];return o};
+
+/* ---------- state and tabs ---------- */
+const S={trained:false,training:false,th:.5,cur:0};
+function go(i){
+  S.cur=i;
+  $('#trainPage').classList.toggle('on',i===0);$('#testPage').classList.toggle('on',i===1);
+  $('#tabTrain').classList.toggle('on',i===0);$('#tabTest').classList.toggle('on',i===1);
+  $('#testMsg').textContent=S.trained?'':'No trained model yet. Train one in the Training tab first.';
+  if(i===1){place('room');animate();if(!S.trained){$('#answer').className='wait';$('#ans').textContent='NOT TRAINED';$('#ansSub').textContent='';}else scan();}
+}
+$('#tabTrain').onclick=()=>go(0);$('#tabTest').onclick=()=>go(1);
+const tag=l=>`<span class="pill ${l?'fire':'safe'}">${l?'FIRE':'NO FIRE'}</span>`;
+function thumb(parent,item){
+  const f=document.createElement('figure'),c=document.createElement('canvas');c.width=c.height=96;
+  drawScene(c.getContext('2d'),96,item.sc);f.append(c);f.insertAdjacentHTML('beforeend',tag(item.label));parent.append(f);
+}
+
+function makeSet(n,tricky,r){
+  const out=[];
+  for(let i=0;i<n;i++){
+    const label=i%2,kind=label?'fire':tricky?KINDS[(i>>1)%5]:'room';
+    const sc=makeScene(kind,r);
+    // some fire pictures also contain a harmless object
+    out.push({sc,label});
+  }
+  return out;
+}
+
+/* ---------- training: one button does everything ---------- */
+const EPOCHS=16;
+const examSet=makeSet(100,true,rng(20261216));
+const pause=()=>new Promise(r=>setTimeout(r,0));
+$('#train').onclick=async()=>{
+  if(S.training)return;
+  S.training=true;S.trained=false;
+  const lock=v=>$$('#train,input[name=n],#tricky').forEach(e=>e.disabled=v);lock(true);
+  $('#tbar').style.width='0';$('#msg').textContent='Making pictures…';
+  const n=+$('input[name=n]:checked').value,data=makeSet(n,$('#tricky').checked,rng(Math.random()*1e9));
+  $('#samples').innerHTML='';data.slice(0,20).forEach(d=>thumb($('#samples'),d));
+  for(let i=0;i<data.length;i++){data[i].x=toInput(data[i].sc);if(i%60===0)await pause()}
+  initModel();
+  const B=16;let last=performance.now();
+  for(let ep=1;ep<=EPOCHS;ep++){
+    $('#msg').textContent=`Training: round ${ep} of ${EPOCHS}`;
+    for(let i=data.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[data[i],data[j]]=[data[j],data[i]]}
+    const lr=ep>EPOCHS*.7?.003:.008;
+    for(let s=0;s<data.length;s+=B){
+      const G=zeros(),batch=data.slice(s,s+B);
+      for(const d of batch){const o=forward(Math.random()<.5?flip(d.x):d.x);backward(o,d.label,G)}
+      adam(G,batch.length,lr);
+      if(performance.now()-last>60){$('#tbar').style.width=((ep-1+s/data.length)/EPOCHS*100)+'%';await pause();last=performance.now()}
+    }
+  }
+  $('#tbar').style.width='100%';$('#msg').textContent='Checking…';await pause();
+  const right=examSet.filter(d=>(forward(toInput(d.sc)).y>S.th)==d.label).length;
+  S.training=false;S.trained=true;lock(false);
+  $('#msg').textContent=`Done. It got ${right} of 100 new pictures right. Open Testing.`;
+};
+
+/* ---------- step 6 ---------- */
+let R,audio,lastBeep=0;
+function place(kind){
+  R={sc:{kind,seed:1077,hue:205,light:52,x:.52,size:kind==='fire'?.3:.5,y:.85},t0:performance.now(),hits:0,low:0,alarm:false,alarmAt:0,out:false,score:0};
+  $$('.act').forEach(b=>b.classList.toggle('on',b.dataset.k===kind));
+}
+$('.acts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;audio=audio||new (window.AudioContext||window.webkitAudioContext)();place(b.dataset.k);scan()};
+function beep(){
+  if(!$('#snd').checked||!audio)return;
+  const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=880;g.gain.value=.04;
+  o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18);
+}
+const spraying=now=>R.alarm&&R.sc.kind==='fire'&&now-R.alarmAt>2500;
+function animate(){
+  if(S.cur!==1)return;
+  const now=performance.now(),c=$('#room').getContext('2d');
+  if(R.sc.kind==='fire'){
+    if(spraying(now)){
+      R.sc.size-=.008;
+      if(R.sc.size<.08){R.sc.kind='room';R.alarm=false;R.out=true;R.hits=0}
+    }else R.sc.size=Math.min(.65,R.sc.size+.003);
+  }
+  drawScene(c,480,R.sc,now/1000);
+  if(spraying(now)){c.strokeStyle='#8fd3ff';c.lineWidth=3;for(let k=0;k<70;k++){const x=(k*53)%480,y=(k*97+now*.6)%480;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y+20);c.stroke()}}
+}
+function scan(){
+  if(S.cur!==1||!S.trained)return;
+  const now=performance.now();
+  R.score=forward(toInput(R.sc,now/1000)).y;$('#eye').getContext('2d').drawImage(small,0,0);
+  const high=R.score>S.th;R.hits=high?R.hits+1:0;R.low=high?0:R.low+1;
+  if(!R.alarm&&R.hits>=2){R.alarm=true;R.alarmAt=now}
+  if(R.alarm&&R.low>=3&&!spraying(now))R.alarm=false;
+  const pct=Math.round(R.score*100),real=R.sc.kind==='fire';
+  $('#meter').style.width=pct+'%';$('#eyeTxt').textContent=`Fire score: ${pct}% (alarm above ${Math.round(S.th*100)}%)`+(spraying(now)&&!high?'. The water has made the fire very small. The alarm stays on until it is out.':'');
+  let cls='ok',head='NO FIRE',sub='The room is safe.';
+  if(R.alarm){cls='danger';head='FIRE!';sub=!real?'This is a false alarm. The AI made a mistake.':spraying(now)?'The sprinkler is putting it out.':'The alarm is ringing.'}
+  else if(R.out){head='FIRE IS OUT';sub='Your AI caught it and the sprinkler stopped it.'}
+  else if(real){cls='wait';head=now-R.t0>6000?'MISSED':'CHECKING';sub=now-R.t0>6000?'There is a fire, but the AI did not see it.':'The AI is looking at the room.'}
+  $('#answer').className=cls;$('#ans').textContent=head;$('#ansSub').textContent=sub;
+  if(R.alarm&&now-lastBeep>450){beep();lastBeep=now}
+}
+setInterval(animate,50);
+setInterval(scan,500);
+place('room');
+</script>
+</body>
+</html>
