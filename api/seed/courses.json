@@ -12,7 +12,7 @@
    "modules": [
     {
      "id": "wjnwceq9v4",
-     "title": "Modules",
+     "title": "Course",
      "lessons": [
       {
        "id": "gnryrgjosh",
@@ -25,37 +25,15 @@
       {
        "id": "9wavliiqc2",
        "title": "Artificial Intelligence"
-      }
-     ]
-    },
-    {
-     "id": "aa486031a3",
-     "title": "Untitled module",
-     "lessons": [
+      },
       {
        "id": "h9899etoa4",
        "title": "Virtual Lab Grovator"
-      }
-     ]
-    },
-    {
-     "id": "efabfb7e09",
-     "title": "IoT",
-     "lessons": [
-      {
-       "id": "qxyree2nk3",
-       "title": "IoT Fundamentals"
       },
       {
        "id": "2nuiqcydi1",
-       "title": "Home and Building Fire Safety Solution"
-      }
-     ]
-    },
-    {
-     "id": "c57f35fedb",
-     "title": "Robotics",
-     "lessons": [
+       "title": "IoT"
+      },
       {
        "id": "fyingdfo9q",
        "title": "Robotics Fundamentals"
@@ -358,7 +336,7 @@
      }
     ]
    },
-   "qxyree2nk3": {
+   "2nuiqcydi1": {
     "blocks": [
      {
       "id": "sf2ogtyccw",
@@ -415,11 +393,7 @@
       "key": "uploads/025ac3f397834ae0acb230e468e0816d.png",
       "alt": "Slide 8",
       "caption": ""
-     }
-    ]
-   },
-   "2nuiqcydi1": {
-    "blocks": [
+     },
      {
       "id": "3g4mkykb0c",
       "type": "image",

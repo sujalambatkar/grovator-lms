@@ -358,7 +358,7 @@ const APP_STEPS = { "9wavliiqc2": [
   { after: 16, tab: "hand", block: { id: "app-playground-1", type: "app", app: "playground", hint: CAM, title: "AI Playground: Hand gestures" } },
   { after: 19, tab: "object", block: { id: "app-playground-2", type: "app", app: "playground", hint: CAM, title: "AI Playground: Object recognition" } }],
   "2nuiqcydi1": [
-  { after: 8, block: { id: "app-fire-detection", type: "app", app: "fire", hint: "Train the model first, then open the Testing tab", title: "Fire Detection AI" } }] };
+  { after: 16, block: { id: "app-fire-detection", type: "app", app: "fire", hint: "Train the model first, then open the Testing tab", title: "Fire Detection AI" } }] };
 function stageBlocks() {
   const steps = APP_STEPS[P.lid] || [], bl = P.blocks || [], out = [];
   bl.forEach((b, i) => { out.push(b); steps.filter((a) => a.after === i + 1).forEach((a) => out.push({ ...a.block, tab: a.tab })); });
@@ -389,7 +389,7 @@ function renderPlayer() {
     <div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</div><div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(cur.title)}</div></div>
     ${c.preview ? '<span class="tag">Previewing as student</span>' : ""}
     <button class="btn outline sm" data-act="fs">${ic("expand", 16)} Full screen</button></div>
-  <div class="pmain"><aside class="side ${P.side ? "" : "hide"}" aria-label="Course content">${c.modules.map((m) => `<h4>${esc(m.title)}</h4>${m.lessons.map((l) =>
+  <div class="pmain"><aside class="side ${P.side ? "" : "hide"}" aria-label="Course content">${c.modules.map((m) => `${c.modules.length > 1 ? `<h4>${esc(m.title)}</h4>` : ""}${m.lessons.map((l) =>
     `<button class="les ${l.id === P.lid ? "cur" : ""}" data-act="lesson" data-id="${l.id}"><span aria-hidden="true" style="color:var(--muted)">${ic("play", 18)}</span><span>${esc(l.title)}</span></button>`).join("")}`).join("")}</aside>
   <div class="stagewrap"><div class="stage" id="stage"></div></div></div>
   <div class="pbot"><button class="btn outline" data-act="prev" ${i === 0 ? "disabled" : ""} title="${i === 0 ? "" : esc(flat[i - 1].title)}">← Previous lesson</button>
