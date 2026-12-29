@@ -72,7 +72,7 @@ footer.foot{border-top:1px solid var(--border);margin-top:72px;padding:28px 0;co
 .side h4{margin:0;padding:8px 16px;background:var(--surface2);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:sticky;top:0}
 .les{display:flex;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:12px 16px;cursor:pointer;font-size:.92rem}
 .les:hover{background:var(--surface2)}.les.cur{background:var(--primary-soft);font-weight:600}
-.stagewrap{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px}
+.stagewrap{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 12px 10px}
 .stage{position:relative;flex:1;min-height:0;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .stage:fullscreen{border-radius:0;border:0}
 .frame{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center}
@@ -378,8 +378,8 @@ async function loadLesson() {
   P.blocks = null; P.step = 0; renderStage();
   const lid = P.lid;
   history.replaceState(null, "", `#/course/${P.c.id}?l=${lid}`);
-  try { const r = await api("GET", `/courses/${P.c.id}/lessons/${lid}`); if (lid === P.lid) { P.blocks = r.blocks; renderStage(); } }
-  catch (e) { if (lid === P.lid) { P.blocks = []; P.err = e.message; renderStage(); } }
+  try { const r = await api("GET", `/courses/${P.c.id}/lessons/${lid}`); if (lid === P.lid) { P.blocks = r.blocks; if (P.startEnd) P.step = Math.max(0, stageBlocks().length - 1); P.startEnd = false; renderStage(); } }
+  catch (e) { if (lid === P.lid) { P.blocks = []; P.err = e.message; P.startEnd = false; renderStage(); } }
 }
 function renderPlayer() {
   const { c, flat } = P, i = flat.findIndex((l) => l.id === P.lid), cur = flat[i];
@@ -391,22 +391,19 @@ function renderPlayer() {
     <button class="btn outline sm" data-act="fs">${ic("expand", 16)} Full screen</button></div>
   <div class="pmain"><aside class="side ${P.side ? "" : "hide"}" aria-label="Course content">${c.modules.map((m) => `${c.modules.length > 1 ? `<h4>${esc(m.title)}</h4>` : ""}${m.lessons.map((l) =>
     `<button class="les ${l.id === P.lid ? "cur" : ""}" data-act="lesson" data-id="${l.id}"><span aria-hidden="true" style="color:var(--muted)">${ic("play", 18)}</span><span>${esc(l.title)}</span></button>`).join("")}`).join("")}</aside>
-  <div class="stagewrap"><div class="stage" id="stage"></div></div></div>
-  <div class="pbot"><button class="btn outline" data-act="prev" ${i === 0 ? "disabled" : ""} title="${i === 0 ? "" : esc(flat[i - 1].title)}">← Previous lesson</button>
-    <span class="muted small">Lesson ${i + 1} of ${flat.length}</span>
-    <button class="btn" data-act="next" ${i === flat.length - 1 ? "disabled" : ""} title="${i === flat.length - 1 ? "" : esc(flat[i + 1].title)}">Next lesson →</button></div></div>`;
+  <div class="stagewrap"><div class="stage" id="stage"></div></div></div></div>`;
   renderStage();
 }
 function renderStage() {
   const st = $("#stage"); if (!st) return;
   if (P.blocks === null) { st.innerHTML = `<div class="frame"><div class="muted">Loading…</div></div>`; return; }
-  const bl = stageBlocks(), n = bl.length;
+  const bl = stageBlocks(), n = bl.length, li = P.flat.findIndex((l) => l.id === P.lid);
   if (!n) { st.innerHTML = `<div class="frame"><p class="muted">${esc(P.err || "This lesson has no content yet.")}</p></div>`; return; }
   P.step = Math.min(P.step, n - 1);
   const b = bl[P.step];
   st.innerHTML = `<div class="frame ${b.type === "image" ? "dark" : ""}">${blockHtml(b)}</div>
-  ${n > 1 ? `<button class="nav l" data-act="step" data-d="-1" aria-label="Previous slide" title="Previous slide" ${P.step === 0 ? "disabled" : ""}>‹</button><button class="nav r" data-act="step" data-d="1" aria-label="Next slide" title="Next slide" ${P.step === n - 1 ? "disabled" : ""}>›</button>
-  <div class="steps"><input type="range" min="0" max="${n - 1}" value="${P.step}" aria-label="Slide" data-range><span>Slide ${P.step + 1} of ${n}</span></div>` : ""}`;
+  ${n > 1 || li > 0 || li < P.flat.length - 1 ? `<button class="nav l" data-act="step" data-d="-1" aria-label="Previous slide" title="${P.step === 0 && li > 0 ? "Previous lesson: " + esc(P.flat[li - 1].title) : "Previous slide"}" ${P.step === 0 && li === 0 ? "disabled" : ""}>‹</button><button class="nav r" data-act="step" data-d="1" aria-label="Next slide" title="${P.step === n - 1 && li < P.flat.length - 1 ? "Next lesson: " + esc(P.flat[li + 1].title) : "Next slide"}" ${P.step === n - 1 && li === P.flat.length - 1 ? "disabled" : ""}>›</button>` : ""}
+  ${n > 1 ? `<div class="steps"><input type="range" min="0" max="${n - 1}" value="${P.step}" aria-label="Slide" data-range><span>Slide ${P.step + 1} of ${n}</span></div>` : ""}`;
   const v = $("video", st);
   if (v) { const k = "grv_pos_" + b.id, t = +localStorage.getItem(k); if (t > 3) v.addEventListener("loadedmetadata", () => { v.currentTime = t; }, { once: true }); v.addEventListener("timeupdate", () => { if (Math.floor(v.currentTime) % 5 === 0) localStorage.setItem(k, v.currentTime); }); }
 }
@@ -503,9 +500,9 @@ async function saveCourse(statusOverride) {
 const A = {
   logout: () => { setAuth(null); go("#/"); },
   toggleSide: () => { P.side = !P.side; $(".side").classList.toggle("hide", !P.side); },
-  lesson: (el) => { P.lid = el.dataset.id; renderPlayer(); loadLesson(); if (innerWidth <= 860) { P.side = false; $(".side").classList.add("hide"); } },
+  lesson: (el) => { P.lid = el.dataset.id; P.startEnd = false; renderPlayer(); loadLesson(); if (innerWidth <= 860) { P.side = false; $(".side").classList.add("hide"); } },
   prev: () => moveLesson(-1), next: () => moveLesson(1),
-  step: (el) => { P.step += +el.dataset.d; renderStage(); },
+  step: (el) => stepBy(+el.dataset.d),
   fs: () => { const s = $("#stage"); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen && s.requestFullscreen(); },
   newCourse: async () => { const t = prompt("Course title"); if (!t) return; try { const c = await api("POST", "/admin/courses", { title: t }); go("#/admin/course/" + c.id); } catch (e) { toast(e.message, true); } },
   togglePub: async () => { await saveCourse(E.status === "draft" ? "published" : "draft"); },
@@ -523,9 +520,14 @@ const A = {
   save: () => saveCourse(),
 };
 function swap(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
-async function moveLesson(d) {
+async function moveLesson(d, atEnd) {
   const i = P.flat.findIndex((l) => l.id === P.lid), n = P.flat[i + d]; if (!n) return;
-  P.lid = n.id; renderPlayer(); loadLesson();
+  P.lid = n.id; P.startEnd = !!atEnd; renderPlayer(); loadLesson();
+}
+/* One continuous flow: stepping past the last slide opens the next lesson, stepping back from the first opens the previous one. */
+function stepBy(d) {
+  const n = stageBlocks().length, t = P.step + d;
+  if (t >= 0 && t < n) { P.step = t; renderStage(); } else moveLesson(d < 0 ? -1 : 1, d < 0);
 }
 const blk = (el) => E.modules[+el.dataset.m].lessons[+el.dataset.l].blocks[+el.dataset.b];
 document.addEventListener("mousedown", (ev) => { if (ev.target.closest("[data-act=fmt]")) ev.preventDefault(); });
@@ -556,8 +558,8 @@ document.addEventListener("change", async (ev) => {
 });
 document.addEventListener("keydown", (ev) => {
   if (!P || !$("#stage") || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(ev.target.tagName) || ev.target.isContentEditable) return;
-  if (ev.key === "ArrowRight" && P.blocks && P.step < stageBlocks().length - 1) { P.step++; renderStage(); }
-  else if (ev.key === "ArrowLeft" && P.step > 0) { P.step--; renderStage(); }
+  if (ev.key === "ArrowRight" && P.blocks) stepBy(1);
+  else if (ev.key === "ArrowLeft" && P.blocks) stepBy(-1);
   else if (ev.key === "f" || ev.key === "F") A.fs();
 });
 
